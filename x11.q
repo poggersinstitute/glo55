@@ -850,13 +850,14 @@ now-ms: [.
   i64 (peek-u64 (time-buf)) * i64 (1000) + i64 (peek-u64 (time-buf + 8)) / i64 (1000000)
 ]
 
-# The local time, broken down (tm_sec at 0 ... tm_wday at 24, tm_yday 28).
-local-time: type [sec: 0, min: 0, hour: 0, mday: 0, mon: 0, year: 0, wday: 0, yday: 0]
+# The local time, broken down (tm_sec at 0 ... tm_wday at 24, tm_yday 28,
+# tm_gmtoff, seconds east of UTC, at 40).
+local-time: type [sec: 0, min: 0, hour: 0, mday: 0, mon: 0, year: 0, wday: 0, yday: 0, gmtoff: 0]
 local-now: [.
   libc/clock-gettime (0, u64 (time-buf))
   libc/localtime-r (u64 (time-buf), u64 (time-buf + 16))
   var t: time-buf + 16
   local-time (sec: memory/number (t), min: memory/number (t + 4), hour: memory/number (t + 8),
     mday: memory/number (t + 12), mon: memory/number (t + 16), year: memory/number (t + 20) + 1900,
-    wday: memory/number (t + 24), yday: memory/number (t + 28))
+    wday: memory/number (t + 24), yday: memory/number (t + 28), gmtoff: memory/number (t + 40))
 ]

@@ -288,21 +288,58 @@ apply-timezone: [tz: string.
 ]
 
 #
-# The clock: V's time formats (YYYY YY M MM MMM MMMM D DD ddd dddd H HH
-# h hh m mm s ss A a), everything else kept as written.
+# The clock: V's time.custom_format. Its tokens are read longest first (four
+# letters, then three, then two), any other letter stands for itself, and a
+# letter that names nothing is kept as written.
 #
 
 month-names: [. *["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"]]
-day-names: [. *["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]]
-two: [n: number. if (n < 10) ["0$(n)"] else ["$(n)"]]
-time-tokens: [. *["YYYY", "YY", "MMMM", "MMM", "MM", "M", "dddd", "ddd", "DD", "D",
-  "HH", "H", "hh", "h", "mm", "m", "ss", "s", "A", "a"]]
+# (V's order: Monday first)
+day-names: [. *["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]]
+pad: [n: number, width: number.
+  var s: "$(n)"
+  while (s/length < width) [s: "0" + s]
+  s
+]
+two: [n: number. pad (n, 2)]
+ordinal: [n: number.
+  if (n > 3 and n < 21) [return "$(n)th"]
+  var last: n % 10
+  if (last = 1) ["$(n)st"] else if (last = 2) ["$(n)nd"] else if (last = 3) ["$(n)rd"] else ["$(n)th"]
+]
+# (four letters, then three, then two: the first that matches is taken)
+time-tokens: [. *["MMMM", "DDDD", "DDDo", "dddd", "YYYY",
+  "MMM", "DDD", "ZZZ", "ddd",
+  "MM", "Mo", "DD", "Do", "YY", "ss", "kk", "NN", "mm", "hh", "HH", "ii", "ZZ",
+  "dd", "Qo", "QQ", "wo", "ww"]]
+days-in-year: [y: number. if ((y % 4 = 0 and y % 100 != 0) or y % 400 = 0) [366] else [365]]
+# The ISO 8601 week: the week of the year that holds this week's Thursday.
+iso-week: [t: x/local-time.
+  var dow: if (t/wday = 0) [7] else [t/wday]
+  var th: t/yday + 1 + 4 - dow
+  if (th < 1) [th: th + days-in-year (t/year - 1)]
+  else if (th > days-in-year (t/year)) [th: th - days-in-year (t/year)]
+  (th - 1) / 7 + 1
+]
+# The local offset from UTC, as Z (+1), ZZ (+0100) or ZZZ (+01:00).
+zone-offset: [tok: string, t: x/local-time.
+  var sign: if (t/gmtoff < 0) ["-"] else ["+"]
+  var off: if (t/gmtoff < 0) [0 - t/gmtoff] else [t/gmtoff]
+  var hours: off / 3600, minutes: (off % 3600) / 60
+  if (tok = "Z") [return sign + "$(hours)"]
+  if (tok = "ZZ") [return sign + two (hours) + two (minutes)]
+  sign + two (hours) + ":" + two (minutes)
+]
 
 format-time: [fmt: string, t: x/local-time.
   var out: "", i: 0
-  var h12: t/hour % 12
-  if (h12 = 0) [h12: 12]
+  var month: t/mon + 1, yday: t/yday + 1, dow: if (t/wday = 0) [7] else [t/wday]
+  var h12: (t/hour + 11) % 12 + 1
+  var hi: if (t/hour > 12) [t/hour - 12] else [t/hour]
+  var hk: if (t/hour = 0) [24] else [t/hour]
+  var quarter: (month - 1) / 3 + 1
+  var day-name: day-names ()/$(dow - 1)
   while (i < fmt/length) [
     var tok: ""
     time-tokens ()/each [k.
@@ -310,34 +347,52 @@ format-time: [fmt: string, t: x/local-time.
         if (slice (fmt, i, i + k/length) = k) [tok: k]
       ]
     ]
-    if (tok = "") [
-      out: out + slice (fmt, i, i + 1)
-      i++
-    ] else [
-      out: out + (
-        if (tok = "YYYY") ["$(t/year)"]
-        else if (tok = "YY") [two (t/year % 100)]
-        else if (tok = "MMMM") [month-names ()/$(t/mon)]
-        else if (tok = "MMM") [slice (month-names ()/$(t/mon), 0, 3)]
-        else if (tok = "MM") [two (t/mon + 1)]
-        else if (tok = "M") ["$(t/mon + 1)"]
-        else if (tok = "dddd") [day-names ()/$(t/wday)]
-        else if (tok = "ddd") [slice (day-names ()/$(t/wday), 0, 3)]
-        else if (tok = "DD") [two (t/mday)]
-        else if (tok = "D") ["$(t/mday)"]
-        else if (tok = "HH") [two (t/hour)]
-        else if (tok = "H") ["$(t/hour)"]
-        else if (tok = "hh") [two (h12)]
-        else if (tok = "h") ["$(h12)"]
-        else if (tok = "mm") [two (t/min)]
-        else if (tok = "m") ["$(t/min)"]
-        else if (tok = "ss") [two (t/sec)]
-        else if (tok = "s") ["$(t/sec)"]
-        else if (tok = "A") [if (t/hour < 12) ["AM"] else ["PM"]]
-        else [if (t/hour < 12) ["am"] else ["pm"]]
-      )
-      i: i + tok/length
-    ]
+    if (tok = "") [tok: slice (fmt, i, i + 1)]
+    out: out + (
+      if (tok = "YYYY") [pad (t/year, 4)]
+      else if (tok = "YY") [two (t/year % 100)]
+      else if (tok = "MMMM") [month-names ()/$(t/mon)]
+      else if (tok = "MMM") [slice (month-names ()/$(t/mon), 0, 3)]
+      else if (tok = "MM") [two (month)]
+      else if (tok = "Mo") [ordinal (month)]
+      else if (tok = "M") ["$(month)"]
+      else if (tok = "DDDD") [pad (yday, 3)]
+      else if (tok = "DDDo") [ordinal (yday)]
+      else if (tok = "DDD") ["$(yday)"]
+      else if (tok = "DD") [two (t/mday)]
+      else if (tok = "Do") [ordinal (t/mday)]
+      else if (tok = "D") ["$(t/mday)"]
+      else if (tok = "dddd") [day-name]
+      else if (tok = "ddd") [slice (day-name, 0, 3)]
+      else if (tok = "dd") [slice (day-name, 0, 2)]
+      else if (tok = "d") ["$(dow % 7)"]
+      else if (tok = "c") ["$(dow)"]
+      else if (tok = "HH") [two (t/hour)]
+      else if (tok = "H") ["$(t/hour)"]
+      else if (tok = "hh") [two (h12)]
+      else if (tok = "h") ["$(h12)"]
+      else if (tok = "ii") [two (hi)]
+      else if (tok = "i") ["$(hi)"]
+      else if (tok = "kk") [two (hk)]
+      else if (tok = "k") ["$(hk)"]
+      else if (tok = "mm") [two (t/min)]
+      else if (tok = "m") ["$(t/min)"]
+      else if (tok = "ss") [two (t/sec)]
+      else if (tok = "s") ["$(t/sec)"]
+      else if (tok = "ww") [two (iso-week (t))]
+      else if (tok = "wo") [ordinal (iso-week (t))]
+      else if (tok = "w") ["$(iso-week (t))"]
+      else if (tok = "QQ") [two (quarter)]
+      else if (tok = "Qo") [ordinal (quarter)]
+      else if (tok = "Q") ["$(quarter)"]
+      else if (tok = "NN") ["Anno Domini"]
+      else if (tok = "N") ["AD"]
+      else if (tok = "ZZZ" or tok = "ZZ" or tok = "Z") [zone-offset (tok, t)]
+      else if (tok = "A") [if (t/hour < 12) ["AM"] else ["PM"]]
+      else if (tok = "a") [if (t/hour < 12) ["am"] else ["pm"]]
+      else [tok]
+    )
+    i: i + tok/length
   ]
   out
 ]
