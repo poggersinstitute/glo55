@@ -16,6 +16,8 @@ ft: c-library ("freetype") [
   set-char-size: ("FT_Set_Char_Size", block [face: pointer, w: i64, h: i64, hres: u32, vres: u32. number])
   char-index: ("FT_Get_Char_Index", block [face: pointer, code: u64. u32])
   load-glyph: ("FT_Load_Glyph", block [face: pointer, index: u32, flags: number. number])
+  done-face: ("FT_Done_Face", block [face: pointer. number])
+  select-size: ("FT_Select_Size", block [face: pointer, index: number. number])
 ]
 fc: c-library ("fontconfig") [
   name-parse: ("FcNameParse", block [name: string. pointer])
@@ -68,6 +70,7 @@ slot-ys: 2
 slot-gray: 3
 slot-cover: 4
 slot-bits: 5
+slot-glyph: 6
 set-debug: [on: flag. log-debug: on]
 # A code point as at least four upper-case hex digits (03AC, 1F642).
 code-hex: [code: number.
@@ -534,15 +537,23 @@ face: type [
   family: ""
   load-flags: 0
   mono: false
+  # a bitmap-only font (colour emoji) is drawn from its nearest strike,
+  # shrunk by this much to the size asked for
+  scale: 1.0
   ascent: 0
   descent: 0
   height: 0
   glyphs: table (number, *glyph) ()
 
-  has: [code: number. number (ft/char-index (ft-face, u64 (code))) != 0]
+  # (a closed face has no glyphs: see close-face)
+  has: [code: number.
+    if (x/is-null (ft-face)) [return false]
+    number (ft/char-index (ft-face, u64 (code))) != 0
+  ]
   glyph-of: [code: number.
     if (glyphs/has (code)) [return glyphs/$(code)]
     var g: *glyph ()
+    if (x/is-null (ft-face)) [return g]
     var index: ft/char-index (ft-face, u64 (code))
     if (ft/load-glyph (ft-face, index, load-flags | 4) = 0) [
       var slot: x/peek-pointer (x/copied (ft-face, 168) + 152)
@@ -554,8 +565,11 @@ face: type [
       g/top: memory/number (s + 196)
       g/gw: bw
       g/gh: rows
-      g/cov-mem: memory/buffer (max-of (bw * rows, 1))
-      g/cov: memory/address (g/cov-mem)
+      # (shrunk: the coverage at the strike's size is only a step on the way)
+      var shrink: scale < 0.999
+      if (not shrink) [g/cov-mem: memory/buffer (max-of (bw * rows, 1))]
+      var cov: if (shrink) [scratch (slot-glyph, max-of (bw * rows, 1))] else [memory/address (g/cov-mem)]
+      g/cov: cov
       var buf: x/peek-pointer (s + 168)
       if (rows > 0 and bw > 0 and not x/is-null (buf)) [
         var ap: if (pitch < 0) [0 - pitch] else [pitch]
@@ -563,14 +577,49 @@ face: type [
         while (yy < rows) [
           var src: raw + yy * ap, xx: 0
           while (xx < bw) [
-            var v: if (mode = 1) [
-              if ((number (memory/byte (src + xx / 8)) & (128 >> (xx % 8))) != 0) [255] else [0]
-            ] else [number (memory/byte (src + xx))]
-            memory/byte (g/cov + yy * bw + xx): u8 (v)
+            # (1: one bit a pixel; 7: colour, premultiplied BGRA, so its
+            # alpha is the coverage; else 8-bit grey)
+            var v: number (memory/byte (src + xx))
+            if (mode = 1) [
+              v: if ((number (memory/byte (src + xx / 8)) & (128 >> (xx % 8))) != 0) [255] else [0]
+            ] else if (mode = 7) [v: number (memory/byte (src + xx * 4 + 3))]
+            memory/byte (cov + yy * bw + xx): u8 (v)
             xx++
           ]
           yy++
         ]
+      ]
+      if (shrink) [
+        # a strike far bigger than the text (a 109 px emoji in a 13 px
+        # title): averaged down to the text's size, as Xft scales it
+        var nw: max-of (1, number (decimal (bw) * scale + 0.5)), nh: max-of (1, number (decimal (rows) * scale + 0.5))
+        g/cov-mem: memory/buffer (nw * nh)
+        var out: memory/address (g/cov-mem), dy: 0
+        while (dy < nh) [
+          var sy0: dy * rows / nh, sy1: max-of ((dy + 1) * rows / nh, dy * rows / nh + 1), dx: 0
+          while (dx < nw) [
+            var sx0: dx * bw / nw, sx1: max-of ((dx + 1) * bw / nw, dx * bw / nw + 1)
+            var sum: 0, n: 0, yy2: sy0
+            while (yy2 < sy1 and yy2 < rows) [
+              var xx2: sx0
+              while (xx2 < sx1 and xx2 < bw) [
+                sum: sum + number (memory/byte (cov + yy2 * bw + xx2))
+                n++
+                xx2++
+              ]
+              yy2++
+            ]
+            memory/byte (out + dy * nw + dx): u8 (if (n > 0) [sum / n] else [0])
+            dx++
+          ]
+          dy++
+        ]
+        g/cov: out
+        g/gw: nw
+        g/gh: nh
+        g/left: number (decimal (g/left) * scale + 0.5)
+        g/top: number (decimal (g/top) * scale + 0.5)
+        g/advance: number (decimal (g/advance) * scale + 0.5)
       ]
     ]
     glyphs/$(code): g
@@ -597,11 +646,33 @@ double-at: [a: number.
   if (hi < 0) [0.0 - v] else [v]
 ]
 
+# Room for what fontconfig and FreeType hand back through a pointer (each
+# call reads it before the next one), made once.
+var font-out: memory/allocate (16)
+var match-out: memory/allocate (16)
+
+# Gives a face that won't be used back to FreeType. Its glyphs' coverage is
+# in buffers of their own, not FreeType's, so a glyph still held somewhere
+# stays good; the face itself just has no more glyphs to give.
+close-face: [f: *face.
+  if (not x/is-null (f/ft-face)) [
+    ft/done-face (f/ft-face)
+    f/ft-face: pointer (0)
+  ]
+]
+
+# The pixel size a substituted pattern asks for (0.0 if none).
+pattern-size: [pat: pointer.
+  var a: font-out
+  if (fc/get-double (pat, "pixelsize", 0, u64 (a)) = 0) [double-at (a)] else [0.0]
+]
+
 # Opens a face from a matched fontconfig pattern (an empty family if it can't).
-open-matched: [m: pointer.
+# (want-size: the pixel size the pattern asked for, which a bitmap-only
+# font's match replaces with its strike's; 0 if unknown)
+open-matched: [m: pointer, want-size: decimal.
   var f: *face ()
-  var a-mem: memory/buffer (16)
-  var a: memory/address (a-mem)
+  var a: font-out
   if (fc/get-string (m, "file", 0, u64 (a)) != 0) [return f]
   var file: x/c-string (x/peek-pointer (a))
   var index: 0
@@ -623,8 +694,38 @@ open-matched: [m: pointer.
     return f
   ]
   f/ft-face: x/peek-pointer (a)
+  # FT_FaceRec: face_flags at 16 (bit 0: scalable), num_fixed_sizes at 56,
+  # available_sizes at 64 (FT_Bitmap_Size, 32 bytes, y_ppem at 24)
+  var head: x/copied (f/ft-face, 72)
+  var scalable: (x/peek-u64 (head + 16) & u64 (1)) != u64 (0)
+  var nfixed: memory/number (head + 56)
+  var fixed-at: x/peek-pointer (head + 64)
   var s64: i64 (size * 64.0)
-  ft/set-char-size (f/ft-face, s64, s64, u32 (0), u32 (0))
+  var colour-strike: false
+  if (scalable or nfixed <= 0) [
+    ft/set-char-size (f/ft-face, s64, s64, u32 (0), u32 (0))
+  ] else [
+    # A font of fixed bitmap sizes only (Noto Color Emoji has one, 109 px):
+    # setting a size fails, so the nearest strike at least as big is taken
+    # and its glyphs are shrunk to the size asked for.
+    var asked: if (want-size > 0.0) [want-size] else [size]
+    var sizes: x/copied (fixed-at, nfixed * 32), want: number (asked + 0.5)
+    var best: 0, best-ppem: 0, k: 0
+    while (k < nfixed) [
+      var ppem: number ((x/peek-u64 (sizes + k * 32 + 24) + u64 (32)) >> u64 (6))
+      var better: true
+      if (best-ppem >= want) [better: ppem >= want and ppem < best-ppem]
+      else if (best-ppem > 0) [better: ppem > best-ppem]
+      if (better) [
+        best: k
+        best-ppem: ppem
+      ]
+      k++
+    ]
+    ft/select-size (f/ft-face, best)
+    if (best-ppem > want and want > 0) [f/scale: decimal (want) / decimal (best-ppem)]
+    colour-strike: true
+  ]
   # (as Xft loads glyphs: no hinting, light hinting, or the font's own)
   var flags: 0
   if (not hinting or hintstyle = 0) [flags: 2] else if (hintstyle = 1) [flags: 0x10000]
@@ -633,6 +734,8 @@ open-matched: [m: pointer.
     flags: (flags & (0xFFFFFFFF - 0xF0000)) | 0x20000
     f/mono: true
   ]
+  # (colour strikes load as BGRA, whose alpha is the glyph's shape)
+  if (colour-strike) [flags: flags | 0x100000]
   f/load-flags: flags
   # FT_SizeRec: metrics at 24, ascender 48, descender 56, height 64
   var rec: x/copied (f/ft-face, 168)
@@ -641,6 +744,11 @@ open-matched: [m: pointer.
   f/ascent: number ((asc + i64 (32)) >> i64 (6))
   f/descent: number ((i64 (32) - desc) >> i64 (6))
   f/height: number ((ht + i64 (32)) >> i64 (6))
+  if (f/scale < 0.999) [
+    f/ascent: number (decimal (f/ascent) * f/scale + 0.5)
+    f/descent: number (decimal (f/descent) * f/scale + 0.5)
+    f/height: number (decimal (f/height) * f/scale + 0.5)
+  ]
   f
 ]
 
@@ -671,14 +779,17 @@ font: type [
     fc/config-substitute (u64 (0), pat, 0)
     xft-substitute (pat)
     fc/default-substitute (pat)
-    var a-mem: memory/buffer (8)
-    var a: memory/address (a-mem)
-    var m: fc/font-match (u64 (0), pat, u64 (a))
+    var asked: pattern-size (pat)
+    var m: fc/font-match (u64 (0), pat, u64 (match-out))
     fc/pattern-destroy (pat)
     if (x/is-null (m)) [return *face ()]
-    var f: open-matched (m)
+    var f: open-matched (m, asked)
     fc/pattern-destroy (m)
-    if (f/family = "" or not f/has (code)) [return *face ()]
+    if (f/family = "" or not f/has (code)) [
+      # (as glo55 closes the font it matched when it lacks the glyph)
+      close-face (f)
+      return *face ()
+    ]
     f
   ]
 
@@ -779,12 +890,11 @@ match-spec: [spec: string.
   fc/config-substitute (u64 (0), pat, 0)
   xft-substitute (pat)
   fc/default-substitute (pat)
-  var a-mem: memory/buffer (8)
-  var a: memory/address (a-mem)
-  var m: fc/font-match (u64 (0), pat, u64 (a))
+  var asked: pattern-size (pat)
+  var m: fc/font-match (u64 (0), pat, u64 (match-out))
   fc/pattern-destroy (pat)
   if (x/is-null (m)) [return *face ()]
-  var fa: open-matched (m)
+  var fa: open-matched (m, asked)
   fc/pattern-destroy (m)
   fa
 ]
@@ -855,9 +965,12 @@ font-for: [spec: string.
       var g: match-spec (alt)
       if (g/family != "" and family-matches (requested-family (alt), g/family)) [
         /extern/warn ("glo55: font \"$(spec)\": no such family, using \"$(alt)\" instead")
+        close-face (fa)
         fa: g
         name: alt
         fixed: true
+      ] else [
+        close-face (g)
       ]
     ]
     if (not fixed) [
