@@ -1424,7 +1424,9 @@ var restart: [.
         d/push (i64 (wi))
         x/set-cardinals (w/id, x/atom ("_NET_WM_DESKTOP"), d)
         if (not w/visible) [x/unmap-window (w/id)]
-        var r: frame-screen-rect (w)
+        # (the client's own position, as glo55 does: the next process adopts
+        # it as the client's rect and frames it around that)
+        var r: spec-rect (mi, w/id)
         x/reparent (w/id, x/root-id (), r/x, r/y)
         si++
       ]
