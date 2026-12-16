@@ -52,7 +52,9 @@ var bound-codes: list (number) ()
 var bound-mods: list (number) ()
 var bound-actions: list (*cf/binding) ()
 # frames and toolbars that carry a shape, and its fingerprint
-var shaped: table (string, string) ()
+# (a table in a type, so that forget-shape can put a rebuilt one in its place)
+var shape-table: type [entries: table (string, string) ()]
+var shaped: shape-table ()
 # the last logged layout of each bar's workspace buttons
 var buttons-desc: table (string, string) ()
 var frame-hover-win: u64 (0)
@@ -187,14 +189,23 @@ var get-title: [w: u64.
 var cut-shape: [w: u64, mask: *p/shape-mask.
   var bits: mask/pack ()
   var k: p/shape-key (bits, mask/w, mask/h)
-  if (shaped/has (key-of (w))) [if (shaped/$(key-of (w)) = k) [return nil]]
+  if (shaped/entries/has (key-of (w))) [if (shaped/entries/$(key-of (w)) = k) [return nil]]
   x/set-shape (w, mask/w, mask/h, bits)
-  shaped/$(key-of (w)): k
+  shaped/entries/$(key-of (w)): k
+]
+# Forgets a window's shape (it's gone): tables keep their keys, so the
+# table is rebuilt without it.
+var forget-shape: [w: u64.
+  var k: key-of (w)
+  if (not shaped/entries/has (k)) [return nil]
+  var kept: shape-table ()
+  shaped/entries/each [key, v. if (key != k) [kept/entries/$(key): v]]
+  shaped: kept
 ]
 var unshape: [w: u64.
-  if (shaped/has (key-of (w)) and shaped/$(key-of (w)) != "") [
+  if (shaped/entries/has (key-of (w)) and shaped/entries/$(key-of (w)) != "") [
     x/clear-shape (w)
-    shaped/$(key-of (w)): ""
+    shaped/entries/$(key-of (w)): ""
   ]
 ]
 
@@ -488,7 +499,7 @@ var sync-toolbars: [m: number.
     b: 0
     mon/toolbars/each [tb.
       if (b < indices/length) [kept/push (tb)] else [
-        shaped/$(key-of (tb/win)): ""
+        forget-shape (tb/win)
         x/destroy-window (tb/win)
       ]
       b++
@@ -917,7 +928,7 @@ var on-window-close: [c: u64, destroyed: flag.
     frame-pressed-action: ""
   ]
   x/destroy-window (w/frame)
-  shaped/$(key-of (w/frame)): ""
+  forget-shape (w/frame)
   var was-focused: focused-client = c
   monitors/each [mon. mon/remove-window (c)]
   var kept: list (*l/window) ()
