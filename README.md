@@ -31,12 +31,17 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
 
 ## Building
 
-You need a Qaldron checkout of the `anox` branch at cc819d2 or later with its native compiler
-built (`build/native/qaldron-native`; `QC=path` picks another compiler binary), clang, and the development libraries for X11, Xext, Xinerama, Xi,
+You need a Qaldron checkout of the `anox` branch at cc819d2 or later, clang, and the development
+libraries for X11, Xext, Xinerama, Xi,
 FreeType, fontconfig and gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev
 libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`).
 
     QALDRON=~/src/qaldron ./build.sh          # -> build/glo55
+
+build.sh uses Qaldron's native compiler (`build/native/qaldron-native`) where it has been built,
+and otherwise `bin/qaldron`, which needs Ruby and takes about three minutes for glo55. `QC=path`
+names another native compiler binary to use.
+
     make QALDRON=~/src/qaldron && sudo make install     # PREFIX=/usr/local by default
     make install DESTDIR=stage PREFIX=/usr              # staged, for packaging
 
