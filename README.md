@@ -1,8 +1,9 @@
 # glo55, ported to Qaldron
 
 This is [glo55](https://github.com/poggersinstitute/glo55) (the V tiling window manager with
-pixel-exact themes, at its commit 245ce78) rewritten in Qaldron, using the C bindings that landed
-in Qaldron f3fd572. It reads the same `config.toml`, loads the same themes, writes the same log
+pixel-exact themes, at its commit 245ce78) rewritten in Qaldron. This build is for Qaldron's `anox` branch at
+cc819d2 or later, which has counted buffers (`memory/buffer`) that the canvases, images and glyphs
+are kept in. It reads the same `config.toml`, loads the same themes, writes the same log
 lines, and passes glo55's own test scripts, which are included here unchanged.
 
 Everything glo55's README lists under "What works" is ported: master/stack tiling, per-monitor
@@ -30,8 +31,8 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
 
 ## Building
 
-You need a Qaldron checkout at f3fd572 or later with its native compiler built
-(`build/native/qaldron-native`), clang, and the development libraries for X11, Xext, Xinerama, Xi,
+You need a Qaldron checkout of the `anox` branch at cc819d2 or later with its native compiler
+built (`build/native/qaldron-native`; `QC=path` picks another compiler binary), clang, and the development libraries for X11, Xext, Xinerama, Xi,
 FreeType, fontconfig and gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev
 libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`).
 
@@ -59,7 +60,7 @@ for those on `PATH` (`harness/fakex.py`, Python and ctypes over libX11 and libXt
 from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python3. Logs go to
 `harness/results/`, and `harness/RESULTS.txt` has the last full run.
 
-### Results (Xvfb on Ubuntu 24.04, 2026-12-16)
+### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox cc819d2)
 
 All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass in full:
 
@@ -84,12 +85,15 @@ All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass
 - Text is drawn with FreeType and fontconfig directly instead of Xft. Fonts, fallback and
   positions match the tests, but antialiasing can differ from Xft by a shade at glyph edges.
 - Multi-monitor behaviour is ported but has only been checked with one monitor here (see above).
-- Memory that glo55 allocates per toolbar, image and glyph is never freed (Qaldron has no free
-  yet). It is bounded by the theme, so it doesn't grow while running, but a reload allocates afresh.
+- Canvases, images and glyphs are counted buffers, given back when nothing holds them, so a
+  reload doesn't add up: with Hyper Aero, 200 reloads in a row level off at about 67 MB. (The
+  build before buffers grew about 32 MB a reload.) A few fixed scratch areas that are made once
+  are still plain `memory/allocate`.
 
 ## Qaldron limits met along the way
 
-The port needed no compiler changes. These are the things it works around, in case they're worth
+The port needed no compiler fixes (counted buffers were added to Qaldron for its memory). These are
+the things it works around, in case they're worth
 fixing in Qaldron:
 
 - `use` takes only `./relative` paths, and main-program definitions need `var` and must come

@@ -132,6 +132,7 @@ var scratch: memory/allocate (256)
 var call-buf: memory/allocate (512)
 # Where 'copied' puts what it copies (grown as needed; the next copy reuses it).
 var copy-buf: 0
+var copy-mem: memory/buffer (8)
 var copy-room: 0
 var err-buf: memory/allocate (64)
 
@@ -157,7 +158,8 @@ c-string: [p: pointer. if (is-null (p)) [""] else [libc/string-at (p, "")]]
 copied: [p: pointer, n: number.
   if (n + 8 > copy-room) [
     copy-room: n + 8
-    copy-buf: memory/allocate (copy-room)
+    copy-mem: memory/buffer (copy-room)
+    copy-buf: memory/address (copy-mem)
   ]
   var a: copy-buf
   if (not is-null (p) and n > 0) [libc/copy-in (u64 (a), p, u64 (n))]
@@ -468,7 +470,8 @@ set-longs: [w: u64, prop: u64, kind: u64, vals: list (i64).
   var n: vals/length
   if (n * 8 + 8 > copy-room) [
     copy-room: n * 8 + 8
-    copy-buf: memory/allocate (copy-room)
+    copy-mem: memory/buffer (copy-room)
+    copy-buf: memory/address (copy-mem)
   ]
   var a: copy-buf, i: 0
   while (i < n) [

@@ -50,16 +50,17 @@ var log-debug: false
 
 # Raw memory that nothing gives back is reused: each slot holds one buffer,
 # grown when a bigger one is asked for.
-var slot-at: table (number, number) ()
+var slot-mem: table (number, *buffer) ()
 var slot-size: table (number, number) ()
 scratch: [slot: number, size: number.
   if (slot-size/has (slot)) [
-    if (slot-size/$(slot) >= size) [return slot-at/$(slot)]
+    if (slot-size/$(slot) >= size) [return memory/address (slot-mem/$(slot)!)]
   ]
-  var a: memory/allocate (max-of (size, 16) + 16)
-  slot-at/$(slot): a
+  # (the smaller one it had is given back as it's replaced)
+  var m: memory/buffer (max-of (size, 16) + 16)
+  slot-mem/$(slot): m
   slot-size/$(slot): size
-  a
+  memory/address (m)
 ]
 slot-xs: 1
 slot-ys: 2
@@ -189,8 +190,9 @@ gradient-t: [px: number, py: number, w: number, h: number, deg: number.
 canvas: type [
   w: 0
   h: 0
-  # (raw memory: w * h pixels)
+  # (raw memory: w * h pixels, at px, which mem holds)
   px: 0
+  mem: memory/buffer (4)
 
   bounds: [. make-rect (0, 0, w, h)]
   get: [cx: number, cy: number. memory/number (px + (cy * w + cx) * 4)]
@@ -250,19 +252,20 @@ canvas: type [
 ]
 
 var canvas-room: 0
-var canvas-mem: 0
+var canvas-mem: memory/buffer (4)
 # A canvas of w x h (its memory is reused by the next one asked for).
 scratch-canvas: [w: number, h: number.
   var need: max-of (w, 1) * max-of (h, 1) * 4
   if (need > canvas-room) [
     canvas-room: need
-    canvas-mem: memory/allocate (need)
+    canvas-mem: memory/buffer (need)
   ]
-  canvas (w: w, h: h, px: canvas-mem)
+  canvas (w: w, h: h, px: memory/address (canvas-mem), mem: canvas-mem)
 ]
-# A canvas of its own.
+# A canvas of its own (given back when nothing holds it).
 new-canvas: [w: number, h: number.
-  canvas (w: w, h: h, px: memory/allocate (max-of (w, 1) * max-of (h, 1) * 4))
+  var m: memory/buffer (max-of (w, 1) * max-of (h, 1) * 4)
+  canvas (w: w, h: h, px: memory/address (m), mem: m)
 ]
 
 # Puts a canvas on a window or pixmap.
@@ -277,8 +280,11 @@ present: [c: canvas, drawable: u64. x/put-pixels (drawable, c/px, c/w, c/h, 0, 0
 image: type [
   w: 0
   h: 0
+  # (raw memory: w * h pixels each, at rgba and native, which the buffers hold)
   rgba: 0
   native: 0
+  rgba-mem: memory/buffer (4)
+  native-mem: memory/buffer (4)
   opaque: true
   source: ""
   alpha: [i: number. number (memory/byte (rgba + i * 4 + 3))]
@@ -305,7 +311,8 @@ load-image: [path: string.
   ] else [
     var w: pix/width (pb), h: pix/height (pb), stride: pix/rowstride (pb), ch: pix/channels (pb)
     var src: x/copied (pix/pixels (pb), stride * (h - 1) + w * ch)
-    var rgba: memory/allocate (w * h * 4), native: memory/allocate (w * h * 4)
+    var rgba-mem: memory/buffer (w * h * 4), native-mem: memory/buffer (w * h * 4)
+    var rgba: memory/address (rgba-mem), native: memory/address (native-mem)
     var opaque: true, yy: 0
     while (yy < h) [
       var s: src + yy * stride, o: yy * w, i: 0
@@ -325,6 +332,8 @@ load-image: [path: string.
     img/h: h
     img/rgba: rgba
     img/native: native
+    img/rgba-mem: rgba-mem
+    img/native-mem: native-mem
     img/opaque: opaque
   ]
   images/$(full): img
@@ -406,22 +415,26 @@ cover-rect: [w: number, h: number, iw: number, ih: number.
 ]
 
 # An image of its own from w x h RGBA bytes (raw memory).
-image-of-rgba: [rgba: number, w: number, h: number.
-  var native: memory/allocate (max-of (w * h, 1) * 4), opaque: true, i: 0
+image-of-rgba: [rgba-mem: *buffer, w: number, h: number.
+  var rgba: memory/address (rgba-mem)
+  var native-mem: memory/buffer (max-of (w * h, 1) * 4)
+  var native: memory/address (native-mem), opaque: true, i: 0
   while (i < w * h) [
     var p: memory/number (rgba + i * 4)
     if (((p >> 24) & 255) != 255) [opaque: false]
     memory/number (native + i * 4): ((p & 255) << 16) | (p & 0xFF00) | ((p >> 16) & 255)
     i++
   ]
-  *image (w: w, h: h, rgba: rgba, native: native, opaque: opaque, source: "")
+  *image (w: w, h: h, rgba: rgba, native: native, rgba-mem: rgba-mem, native-mem: native-mem,
+    opaque: opaque, source: "")
 ]
 
 # An image resampled to w x h with bilinear filtering, colour weighted by
 # alpha so transparent edges don't bleed.
 scale-bilinear: [img: *image, w: number, h: number.
-  var out: memory/allocate (max-of (w * h, 1) * 4)
-  if (w <= 0 or h <= 0 or img/w <= 0 or img/h <= 0) [return image-of-rgba (out, max-of (w, 0), max-of (h, 0))]
+  var out-mem: memory/buffer (max-of (w * h, 1) * 4)
+  var out: memory/address (out-mem)
+  if (w <= 0 or h <= 0 or img/w <= 0 or img/h <= 0) [return image-of-rgba (out-mem, max-of (w, 0), max-of (h, 0))]
   var yy: 0
   while (yy < h) [
     var fy: (f32 (yy) + f32 (0.5)) * f32 (img/h) / f32 (h) - f32 (0.5)
@@ -458,7 +471,7 @@ scale-bilinear: [img: *image, w: number, h: number.
     ]
     yy++
   ]
-  image-of-rgba (out, w, h)
+  image-of-rgba (out-mem, w, h)
 ]
 
 # Where a destination coordinate falls in a frame image whose first lo and
@@ -481,9 +494,11 @@ frame-index: [d: number, size: number, lo: number, hi: number, src: number.
 # An image laid out w x h as a 9-slice frame: corners exact, edges and
 # middle tiled.
 frame-background: [img: *image, w: number, h: number, sl: list (number).
-  var out: memory/allocate (max-of (w * h, 1) * 4)
+  var out-mem: memory/buffer (max-of (w * h, 1) * 4)
+  var out: memory/address (out-mem)
   if (img/w > 0 and img/h > 0 and sl/length = 4) [
-    var xs: memory/allocate (max-of (w, 1) * 4), i: 0
+    var xs-mem: memory/buffer (max-of (w, 1) * 4)
+    var xs: memory/address (xs-mem), i: 0
     while (i < w) [
       memory/number (xs + i * 4): frame-index (i, w, sl/0, sl/2, img/w)
       i++
@@ -498,7 +513,7 @@ frame-background: [img: *image, w: number, h: number, sl: list (number).
       yy++
     ]
   ]
-  image-of-rgba (out, w, h)
+  image-of-rgba (out-mem, w, h)
 ]
 
 #
@@ -509,7 +524,8 @@ var ft-lib: pointer (0)
 
 # One glyph, rendered: its coverage (raw memory, 'gw' x 'gh' bytes), where
 # it sits from the pen ('left' right, 'top' up) and how far it moves it.
-glyph: type [gw: 0, gh: 0, left: 0, top: 0, advance: 0, cov: 0]
+# (cov: raw memory, gw * gh coverage bytes, which cov-mem holds)
+glyph: type [gw: 0, gh: 0, left: 0, top: 0, advance: 0, cov: 0, cov-mem: memory/buffer (1)]
 
 # A face: one font file at one size, with the flags its glyphs are loaded with.
 face: type [
@@ -537,7 +553,8 @@ face: type [
       g/top: memory/number (s + 196)
       g/gw: bw
       g/gh: rows
-      g/cov: memory/allocate (max-of (bw * rows, 1))
+      g/cov-mem: memory/buffer (max-of (bw * rows, 1))
+      g/cov: memory/address (g/cov-mem)
       var buf: x/peek-pointer (s + 168)
       if (rows > 0 and bw > 0 and not x/is-null (buf)) [
         var ap: if (pitch < 0) [0 - pitch] else [pitch]
@@ -582,7 +599,8 @@ double-at: [a: number.
 # Opens a face from a matched fontconfig pattern (an empty family if it can't).
 open-matched: [m: pointer.
   var f: *face ()
-  var a: memory/allocate (16)
+  var a-mem: memory/buffer (16)
+  var a: memory/address (a-mem)
   if (fc/get-string (m, "file", 0, u64 (a)) != 0) [return f]
   var file: x/c-string (x/peek-pointer (a))
   var index: 0
@@ -651,7 +669,8 @@ font: type [
     if (not allow-color) [fc/add-bool (pat, "color", 0)]
     fc/config-substitute (u64 (0), pat, 0)
     fc/default-substitute (pat)
-    var a: memory/allocate (8)
+    var a-mem: memory/buffer (8)
+    var a: memory/address (a-mem)
     var m: fc/font-match (u64 (0), pat, u64 (a))
     fc/pattern-destroy (pat)
     if (x/is-null (m)) [return *face ()]
@@ -736,7 +755,8 @@ match-spec: [spec: string.
   if (x/is-null (pat)) [return *face ()]
   fc/config-substitute (u64 (0), pat, 0)
   fc/default-substitute (pat)
-  var a: memory/allocate (8)
+  var a-mem: memory/buffer (8)
+  var a: memory/address (a-mem)
   var m: fc/font-match (u64 (0), pat, u64 (a))
   fc/pattern-destroy (pat)
   if (x/is-null (m)) [return *face ()]
