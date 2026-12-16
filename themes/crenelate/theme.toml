@@ -1,0 +1,402 @@
+# Crenelate - ornate gothic pixel-art ironwork for Glo55, after the
+# "BAREBLOOD" gothic rice on r/unixporn (2026) and the shaped, Castlevania-
+# style castle frames in it. Every sprite is original and drawn by
+# make-art.py at a low native resolution, then scaled 2x nearest-neighbour:
+# a crocketed parapet of gablets and a pinnacle spire at each top corner,
+# crested by a gable with a rose window; buttressed iron sides set with red
+# lancets; a bottom beam of quatrefoil bosses and blood-drop pendants; an
+# ogee title plate and iron-ringed gem buttons (garnet collapse, silver
+# fullscreen, ruby close - close rightmost). The window is SHAPED, so the
+# spires, finials and the pierced trefoils cut the silhouette, and so is the
+# toolbar (its pendants hang free over the wallpaper). Pirata One (OFL) for
+# all text. See README.md.
+
+background        = "art/desktop.png"
+background_scale  = "cover"
+font_files        = ["fonts/PirataOne-Regular.ttf"]
+
+# Every colour the text uses is a variable, so a sibling theme that
+# `extends` this one (crenelate-nocturne) can recolour it from [vars] alone.
+[vars]
+desktop_color = "#0b080a"
+font          = "Pirata One"
+state         = "unfocused"
+title_idle    = "#7d7682"
+title_focus   = "#c9c6d0"
+title_color   = "$title_idle"
+text_shadow   = "#0e0a0c"
+clock_color   = "#e6e3ec"
+date_color    = "#a6a6ab"
+bar_title     = "#c9c6d0"
+ws_idle       = "#7f7885"
+ws_occupied   = "#c9c6d0"
+ws_hover      = "#eeedf3"
+ws_active     = "#ffffff"
+label         = "$ws_idle"
+
+[[windows]]
+window_gap       = 12
+shaped           = true
+collapsed_height = 60
+
+[windows.insets]
+left   = 16
+top    = 60
+right  = 16
+bottom = 24
+
+[windows.focused]
+state       = "focused"
+title_color = "$title_focus"
+
+# ---- the frame: tiled edges between four corner pieces (9-slice by hand,
+# because the edges tile ornament rather than stretch it)
+[windows.00_lintel]
+type   = "image"
+path   = "art/$state/lintel.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 32 }
+right  = { edge = "right", offset = -32 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 60 }
+
+[windows.01_side_left]
+type   = "image"
+path   = "art/$state/side-left.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 16 }
+top    = { edge = "top",   offset = 60 }
+bottom = { edge = "bottom",offset = -24 }
+
+[windows.02_side_right]
+type   = "image"
+path   = "art/$state/side-right.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "right", offset = -16 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top",   offset = 60 }
+bottom = { edge = "bottom",offset = -24 }
+
+[windows.03_bottom]
+type   = "image"
+path   = "art/$state/bottom.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "left",  offset = 32 }
+right  = { edge = "right", offset = -32 }
+top    = { edge = "bottom",offset = -24 }
+bottom = { edge = "bottom",offset = 0 }
+
+[windows.04_corner_tl]
+type   = "image"
+path   = "art/$state/corner-tl.png"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 32 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 60 }
+
+[windows.05_corner_tr]
+type   = "image"
+path   = "art/$state/corner-tr.png"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 60 }
+
+[windows.06_corner_bl]
+type   = "image"
+path   = "art/$state/corner-bl.png"
+unless = "collapsed"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 32 }
+top    = { edge = "bottom",offset = -24 }
+bottom = { edge = "bottom",offset = 0 }
+
+[windows.07_corner_br]
+type   = "image"
+path   = "art/$state/corner-br.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "bottom",offset = -24 }
+bottom = { edge = "bottom",offset = 0 }
+
+# the crest: a gable with a rose window and a finial cross, centred over the parapet
+[windows.08_crest]
+type   = "image"
+path   = "art/$state/crest.png"
+left   = { edge = "left",  offset = -48, ratio = 0.5 }
+right  = { edge = "left",  offset = 48, ratio = 0.5 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 32 }
+
+# the title plate (its pointed ends are kept; the plain middle stretches)
+[windows.09_plate]
+type   = "image"
+path   = "art/$state/plate.png"
+scale  = "slice"
+slice  = [20, 6, 20, 6]
+left   = { edge = "left",  offset = -112, ratio = 0.5 }
+right  = { edge = "left",  offset = 112, ratio = 0.5 }
+top    = { edge = "top",   offset = 31 }
+bottom = { edge = "top",   offset = 57 }
+
+[windows.10_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 17
+fore    = "$title_color"
+shadow  = "$text_shadow"
+align   = "center"
+left    = { edge = "left",  offset = -92, ratio = 0.5 }
+right   = { edge = "left",  offset = 92, ratio = 0.5 }
+top     = { edge = "top",   offset = 32 }
+bottom  = { edge = "top",   offset = 56 }
+
+# gems in iron rings: collapse (garnet), fullscreen (silver), close (ruby, rightmost). 22x22.
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -106 }
+right  = { edge = "right", offset = -84 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -106 }
+right  = { edge = "right", offset = -84 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -106 }
+right  = { edge = "right", offset = -84 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -82 }
+right  = { edge = "right", offset = -60 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -82 }
+right  = { edge = "right", offset = -60 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -82 }
+right  = { edge = "right", offset = -60 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -58 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -58 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -58 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 55 }
+
+# ---------------------------------------------------------------- toolbar
+# A shaped iron beam: an arcade frieze of red lancets, a pendant gablet with
+# a blood drop hanging from every tile, bossed end caps with long spires,
+# the clock and the focused title on plates and pointed-arch stained-glass
+# windows for workspaces (the active one glowing red).
+[[toolbars]]
+height = 52
+shaped = true
+
+[toolbars.00_band]
+type  = "image"
+path  = "art/tb-band.png"
+scale = "tile"
+
+[toolbars.01_cap_left]
+type   = "image"
+path   = "art/tb-cap-left.png"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 32 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 52 }
+
+[toolbars.02_cap_right]
+type   = "image"
+path   = "art/tb-cap-right.png"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 52 }
+
+[toolbars.03_clock_plate]
+type   = "image"
+path   = "art/tb-plate.png"
+scale  = "slice"
+slice  = [20, 6, 20, 6]
+left   = { edge = "left",  offset = 32 }
+right  = { edge = "left",  offset = 232 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 32 }
+
+[toolbars.04_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 19
+fore    = "$clock_color"
+shadow  = "$text_shadow"
+align   = "left"
+left    = { edge = "left",  offset = 54 }
+right   = { edge = "left",  offset = 128 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 31 }
+
+[toolbars.05_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 13
+fore    = "$date_color"
+shadow  = "$text_shadow"
+align   = "right"
+left    = { edge = "left",  offset = 126 }
+right   = { edge = "left",  offset = 212 }
+top     = { edge = "top",   offset = 6 }
+bottom  = { edge = "top",   offset = 30 }
+
+[toolbars.06_title_plate]
+type   = "image"
+path   = "art/tb-plate.png"
+scale  = "slice"
+slice  = [20, 6, 20, 6]
+left   = { edge = "right", offset = -332 }
+right  = { edge = "right", offset = -32 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 32 }
+
+[toolbars.07_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 16
+fore    = "$bar_title"
+shadow  = "$text_shadow"
+align   = "center"
+left    = { edge = "right", offset = -310 }
+right   = { edge = "right", offset = -54 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 31 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 236 }
+right         = { edge = "right", offset = -336 }
+top           = { edge = "top",   offset = 1 }
+bottom        = { edge = "top",   offset = 33 }
+align         = "left"
+spacing       = 4
+padding       = 0
+min_width     = 76
+max_width     = 76
+button_height = 32
+
+[toolbars.workspace_buttons.occupied]
+label = "$ws_occupied"
+[toolbars.workspace_buttons.hover]
+label = "$ws_hover"
+[toolbars.workspace_buttons.active]
+label = "$ws_active"
+[toolbars.workspace_buttons.pressed]
+label = "$ws_hover"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type = "image"
+path = "art/ws-pressed.png"
+when = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "left",  offset = -3, ratio = 0.5 }
+right  = { edge = "left",  offset = 3, ratio = 0.5 }
+top    = { edge = "bottom",offset = -9 }
+bottom = { edge = "bottom",offset = -3 }
+
+[toolbars.workspace_buttons.05_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 15
+fore    = "$label"
+shadow  = "$text_shadow"
+align   = "center"
+top     = { edge = "top",   offset = 8 }
+bottom  = { edge = "bottom",offset = -4 }

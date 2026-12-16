@@ -1,0 +1,384 @@
+# Cassette Deck - brushed aluminium and rosewood hi-fi chrome for Glo55,
+# after the r/unixporn "early 2000s XFCE" cassette-deck rice (2026): every
+# window is a tape deck. A brushed-aluminium head with transport keys
+# (rewind = collapse, fast-forward = fullscreen, stop = close, rightmost),
+# rosewood cheeks with a chrome rail, and an aluminium foot with a headphone
+# jack, a record LED, a tape counter (the clock) and a knob. The toolbar is an
+# aluminium rail with black numbered keys and a green LCD clock. Square,
+# unshaped frames; all art from make-art.py. Share Tech Mono (OFL).
+
+background        = "art/desktop.jpg"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/ShareTechMono-Regular.ttf"]
+
+[vars]
+desktop_color = "#cfd1d1"
+font          = "Share Tech Mono"
+state         = "unfocused"
+title_color   = "#6a6d70"
+label         = "#b4b7b9"
+
+[[windows]]
+window_gap       = 10
+collapsed_height = 26
+
+[windows.insets]
+left   = 14
+top    = 26
+right  = 14
+bottom = 24
+
+[windows.focused]
+state       = "focused"
+title_color = "#2a2c2e"
+
+[windows.00_frame]
+type   = "image"
+path   = "art/$state/frame.png"
+scale  = "slice"
+slice  = [14, 26, 14, 24]
+unless = "collapsed"
+
+[windows.01_bar]
+type  = "image"
+path  = "art/$state/bar.png"
+scale = "slice"
+slice = [14, 2, 14, 2]
+when  = "collapsed"
+
+[windows.02_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "$title_color"
+shadow  = "#f4f5f5"
+align   = "left"
+left    = { edge = "left",  offset = 12 }
+right   = { edge = "right", offset = -96 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 24 }
+
+# Transport keys: rewind (collapse), fast-forward (fullscreen), stop (close, rightmost).
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -64 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -64 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -64 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+# invisible hit areas: the whole key (symbol and cap) is the button, not just its opaque pixels
+[windows.13_collapse_hit]
+type   = "solid"
+fore   = "#00000000"
+action = "collapse"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -64 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.23_fullscreen_hit]
+type   = "solid"
+fore   = "#00000000"
+action = "fullscreen"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -36 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.33_close_hit]
+type   = "solid"
+fore   = "#00000000"
+action = "close"
+left   = { edge = "right", offset = -32 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 23 }
+
+# the foot: headphone jack, record LED, tape counter (the clock) and a knob
+[windows.40_jack]
+type   = "image"
+path   = "art/$state/jack.png"
+unless = "collapsed"
+left   = { edge = "left",  offset = 6 }
+right  = { edge = "left",  offset = 24 }
+top    = { edge = "bottom",offset = -21 }
+bottom = { edge = "bottom",offset = -3 }
+
+[windows.41_phones]
+type   = "image"
+path   = "art/$state/phones.png"
+unless = "collapsed"
+left   = { edge = "left",  offset = 28 }
+right  = { edge = "left",  offset = 42 }
+top    = { edge = "bottom",offset = -19 }
+bottom = { edge = "bottom",offset = -5 }
+
+[windows.42_led]
+type   = "image"
+path   = "art/$state/led.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -96 }
+right  = { edge = "right", offset = -90 }
+top    = { edge = "bottom",offset = -15 }
+bottom = { edge = "bottom",offset = -9 }
+
+[windows.43_counter]
+type   = "image"
+path   = "art/counter.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -84 }
+right  = { edge = "right", offset = -40 }
+top    = { edge = "bottom",offset = -20 }
+bottom = { edge = "bottom",offset = -4 }
+
+[windows.44_counter_text]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 11
+fore    = "#e8e8e8"
+align   = "center"
+unless  = "collapsed"
+left    = { edge = "right", offset = -84 }
+right   = { edge = "right", offset = -40 }
+top     = { edge = "bottom",offset = -20 }
+bottom  = { edge = "bottom",offset = -4 }
+
+[windows.45_knob]
+type   = "image"
+path   = "art/$state/knob.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -34 }
+right  = { edge = "right", offset = -24 }
+top    = { edge = "bottom",offset = -20 }
+bottom = { edge = "bottom",offset = -4 }
+
+[windows.46_slider]
+type   = "image"
+path   = "art/$state/knob.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -20 }
+right  = { edge = "right", offset = -10 }
+top    = { edge = "bottom",offset = -20 }
+bottom = { edge = "bottom",offset = -4 }
+
+# ---------------------------------------------------------------- toolbar
+# An aluminium rail: black numbered keys (the current one pressed with a red
+# LED, occupied ones with a green dot), the focused title and a green LCD.
+[[toolbars]]
+height = 24
+
+[toolbars.00_strip]
+type  = "image"
+path  = "art/strip.png"
+scale = "tile"
+
+[toolbars.01_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "#2a2c2e"
+shadow  = "#f4f5f5"
+align   = "center"
+left    = { edge = "left",  offset = 220 }
+right   = { edge = "right", offset = -200 }
+top     = { edge = "top",   offset = 1 }
+bottom  = { edge = "top",   offset = 22 }
+
+[toolbars.02_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 12
+fore    = "#3a3c3e"
+shadow  = "#f4f5f5"
+align   = "right"
+left    = { edge = "right", offset = -190 }
+right   = { edge = "right", offset = -76 }
+top     = { edge = "top",   offset = 1 }
+bottom  = { edge = "top",   offset = 22 }
+
+[toolbars.03_lcd]
+type   = "image"
+path   = "art/lcd.png"
+scale  = "slice"
+slice  = [3, 3, 3, 3]
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 21 }
+
+[toolbars.04_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 14
+fore    = "#3dbb6a"
+align   = "center"
+left    = { edge = "right", offset = -70 }
+right   = { edge = "right", offset = -6 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 21 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 6 }
+right         = { edge = "left",  offset = 210 }
+top           = { edge = "top",   offset = 3 }
+bottom        = { edge = "top",   offset = 21 }
+align         = "left"
+spacing       = 3
+padding       = 10
+min_width     = 30
+button_height = 18
+
+[toolbars.workspace_buttons.occupied]
+label = "#e8eaeb"
+[toolbars.workspace_buttons.hover]
+label = "#ffffff"
+[toolbars.workspace_buttons.active]
+label = "#ff6a54"
+[toolbars.workspace_buttons.pressed]
+label = "#ff6a54"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+scale  = "slice"
+slice  = [3, 3, 3, 3]
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+scale  = "slice"
+slice  = [3, 3, 3, 3]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+scale  = "slice"
+slice  = [3, 3, 3, 3]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type  = "image"
+path  = "art/ws-pressed.png"
+scale = "slice"
+slice = [3, 3, 3, 3]
+when  = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "right", offset = -7 }
+right  = { edge = "right", offset = -3 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 7 }
+
+[toolbars.workspace_buttons.05_led]
+type   = "image"
+path   = "art/ws-led.png"
+when   = "active"
+left   = { edge = "right", offset = -9 }
+right  = { edge = "right", offset = -3 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 9 }
+
+[toolbars.workspace_buttons.06_label]
+type    = "text"
+content = "$number"
+font    = "$font"
+size    = 13
+fore    = "$label"
+align   = "center"

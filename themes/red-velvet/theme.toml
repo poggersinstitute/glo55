@@ -1,0 +1,300 @@
+# Red Velvet - original gothic ironwork for Glo55, after the dark crimson
+# "blood moon" gothic rices on r/unixporn (2026). All ornament here is drawn
+# from scratch by make-art.py: iron title plates with pointed corner finials
+# and a pointed-arch crest, faceted gem buttons (amethyst collapse, silver
+# fullscreen, ruby close - close rightmost), an iron lintel toolbar and a
+# tracery / rose-window wallpaper. Hard 1-bit SHAPE edges; the sheen is baked
+# gradients. Cinzel (OFL) for all text. See README.md.
+
+background        = "art/desktop.jpg"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/Cinzel-Bold.ttf"]
+
+[vars]
+desktop_color = "#1a0709"
+font          = "Cinzel:style=Bold"
+state         = "unfocused"
+title_color   = "#8a8280"
+title_shadow  = ""
+label         = "#8c7f6c"
+
+[[windows]]
+window_gap       = 10
+shaped           = true
+collapsed_height = 34
+
+[windows.insets]
+left   = 7
+top    = 34
+right  = 7
+bottom = 7
+
+[windows.focused]
+state        = "focused"
+title_color  = "#eadfc8"
+title_shadow = "#000000"
+
+[windows.00_frame]
+type   = "image"
+path   = "art/$state/frame.png"
+scale  = "slice"
+slice  = [16, 34, 16, 7]
+unless = "collapsed"
+
+[windows.01_bar]
+type  = "image"
+path  = "art/$state/bar.png"
+scale = "slice"
+slice = [16, 6, 16, 2]
+when  = "collapsed"
+
+# the pointed-arch crest, centred, rising 6px above the plate
+[windows.02_crest]
+type   = "image"
+path   = "art/$state/crest.png"
+left   = { edge = "left",  offset = -14, ratio = 0.5 }
+right  = { edge = "left",  offset = 14, ratio = 0.5 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 16 }
+
+[windows.03_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "$title_color"
+shadow  = "$title_shadow"
+align   = "center"
+left    = { edge = "left",  offset = 74 }
+right   = { edge = "right", offset = -74 }
+top     = { edge = "top",   offset = 8 }
+bottom  = { edge = "top",   offset = 34 }
+
+# Gems: collapse (amethyst), fullscreen (silver), close (ruby, rightmost). 16x16.
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -34 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -34 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -34 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -30 }
+right  = { edge = "right", offset = -14 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -30 }
+right  = { edge = "right", offset = -14 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -30 }
+right  = { edge = "right", offset = -14 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 28 }
+
+# ---------------------------------------------------------------- toolbar
+# An iron lintel with blood-red trim: the clock on an iron plate, chamfered
+# workspace plates (the active one ruby) and the focused title on the right.
+[[toolbars]]
+height = 36
+
+[toolbars.00_strip]
+type  = "image"
+path  = "art/strip.png"
+scale = "stretch"
+
+[toolbars.01_clock_plate]
+type   = "image"
+path   = "art/plate.png"
+scale  = "slice"
+slice  = [7, 7, 7, 7]
+left   = { edge = "left",  offset = 6 }
+right  = { edge = "left",  offset = 178 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 32 }
+
+[toolbars.02_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 16
+fore    = "#eadfc8"
+shadow  = "#000000"
+align   = "left"
+left    = { edge = "left",  offset = 16 }
+right   = { edge = "left",  offset = 88 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 31 }
+
+[toolbars.03_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 10
+fore    = "#a88a5c"
+align   = "right"
+left    = { edge = "left",  offset = 88 }
+right   = { edge = "left",  offset = 168 }
+top     = { edge = "top",   offset = 6 }
+bottom  = { edge = "top",   offset = 30 }
+
+[toolbars.04_title_plate]
+type   = "image"
+path   = "art/plate.png"
+scale  = "slice"
+slice  = [7, 7, 7, 7]
+left   = { edge = "right", offset = -400 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 32 }
+
+[toolbars.05_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "#d8ccb4"
+shadow  = "#000000"
+align   = "center"
+left    = { edge = "right", offset = -388 }
+right   = { edge = "right", offset = -18 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 31 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 188 }
+right         = { edge = "right", offset = -410 }
+top           = { edge = "top",   offset = 6 }
+bottom        = { edge = "top",   offset = 30 }
+align         = "left"
+spacing       = 6
+padding       = 14
+min_width     = 48
+button_height = 24
+
+[toolbars.workspace_buttons.occupied]
+label = "#d8ccb4"
+[toolbars.workspace_buttons.hover]
+label = "#eadfc8"
+[toolbars.workspace_buttons.active]
+label = "#fff4dc"
+[toolbars.workspace_buttons.pressed]
+label = "#eadfc8"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type  = "image"
+path  = "art/ws-pressed.png"
+scale = "slice"
+slice = [6, 6, 6, 6]
+when  = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "right", offset = -11 }
+right  = { edge = "right", offset = -5 }
+top    = { edge = "top",   offset = 9 }
+bottom = { edge = "top",   offset = 15 }
+
+[toolbars.workspace_buttons.05_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 11
+fore    = "$label"
+align   = "center"

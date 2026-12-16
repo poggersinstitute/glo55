@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Glo55
+Comment=A tiling window manager (glo55, ported to Qaldron)
+Exec=glo55
+Type=Application
+DesktopNames=Glo55

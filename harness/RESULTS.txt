@@ -1,0 +1,36 @@
+harness/run-themes.sh --all, Xvfb, Ubuntu 24.04, 2026-12-16 (Qaldron f3fd572, glo55 245ce78)
+
+default              ok       74 passed, 0 failed
+bluesteel            ok       15 passed, 0 failed
+fossils              ok       35 passed, 0 failed
+corpo                ok       39 passed, 0 failed
+fresh-breath         ok       95 passed, 0 failed
+geo55                ok       35 passed, 0 failed
+pinkline             ok       37 passed, 0 failed
+hyper-aero           ok       21 passed, 0 failed
+red-velvet           ok       21 passed, 0 failed
+cassette-deck        ok       21 passed, 0 failed
+paper                FAILED   19 passed, 2 failed
+    FAIL: single window client: expected '10 56 1004 702' got '12 56 1000 700'
+    FAIL: frame = client + insets: expected '10 32 546 726' got '8 32 550 728'
+moss                 ok       21 passed, 0 failed
+sekai-pop            ok       21 passed, 0 failed
+marigold             ok       21 passed, 0 failed
+crenelate            ok       26 passed, 0 failed
+crenelate-nocturne   ok       28 passed, 0 failed
+bareblood            ok       30 passed, 0 failed
+riso                 ok       30 passed, 0 failed
+lilac                ok       29 passed, 0 failed
+session              ok       75 passed, 0 failed
+floating             ok       46 passed, 0 failed
+screen_margins       ok        8 passed, 0 failed
+shaped_toolbar       ok       10 passed, 0 failed
+multiple_toolbars    ok       11 passed, 0 failed
+frame_background     ok       24 passed, 0 failed
+stress               ok        8 passed, 0 failed
+unicode              FAILED   12 passed, 3 failed
+    FAIL: Noto Sans Regular resolved to Noto Sans
+    FAIL: CJK falls back to a CJK font
+    FAIL: Vixar: CJK falls back to a CJK font
+install              ok       55 passed, 0 failed
+themes failing: 2

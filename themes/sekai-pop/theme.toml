@@ -1,0 +1,304 @@
+# Sekai Pop - pastel sticker chrome for Glo55, after the 2026 r/unixporn
+# anime "sekai" rices: pink and ice-blue cards with thick plum outlines,
+# pixel hearts, clovers and sparkles. Rounded shaped windows with a pink
+# title band and a pixel heart, round sticker chips for collapse (mint),
+# fullscreen (sky) and close (pink, rightmost), and a bottom bar of chips
+# with a plum clock bubble. Rounded corners are hard 1-bit SHAPE cuts; all
+# art from make-art.py. Fredoka SemiBold (OFL). See README.md.
+
+background        = "art/desktop.jpg"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/Fredoka-SemiBold.ttf"]
+
+[vars]
+desktop_color = "#f0d6e8"
+font          = "Fredoka:style=SemiBold"
+state         = "unfocused"
+title_color   = "#9cb5c8"
+label         = "#7a6690"
+
+[[windows]]
+window_gap       = 10
+shaped           = true
+collapsed_height = 32
+
+[windows.insets]
+left   = 5
+top    = 32
+right  = 5
+bottom = 5
+
+[windows.focused]
+state       = "focused"
+title_color = "#4a3a5c"
+
+[windows.00_frame]
+type   = "image"
+path   = "art/$state/frame.png"
+scale  = "slice"
+slice  = [14, 32, 14, 14]
+unless = "collapsed"
+
+[windows.01_bar]
+type  = "image"
+path  = "art/$state/bar.png"
+scale = "slice"
+slice = [14, 12, 14, 12]
+when  = "collapsed"
+
+[windows.02_heart]
+type   = "image"
+path   = "art/$state/heart.png"
+left   = { edge = "left",  offset = 12 }
+right  = { edge = "left",  offset = 21 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.03_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 14
+fore    = "$title_color"
+align   = "left"
+left    = { edge = "left",  offset = 26 }
+right   = { edge = "right", offset = -78 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 29 }
+
+# Sticker chips: collapse (mint), fullscreen (sky), close (pink, rightmost).
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -70 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -48 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -48 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -48 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 25 }
+
+# ---------------------------------------------------------------- toolbar
+# A pastel bar along the bottom with a plum top edge: a pixel heart, the
+# workspace chips (the current one pink, occupied ones with a mint dot),
+# the focused title in a white chip and the clock in a plum bubble.
+[[toolbars]]
+height   = 36
+position = "bottom"
+
+[toolbars.00_strip]
+type  = "image"
+path  = "art/strip.png"
+scale = "stretch"
+
+[toolbars.01_heart]
+type   = "image"
+path   = "art/heart-big.png"
+left   = { edge = "left",  offset = 10 }
+right  = { edge = "left",  offset = 28 }
+top    = { edge = "top",   offset = 11 }
+bottom = { edge = "top",   offset = 27 }
+
+[toolbars.02_title_pill]
+type   = "image"
+path   = "art/pill.png"
+scale  = "slice"
+slice  = [13, 2, 13, 2]
+left   = { edge = "right", offset = -470 }
+right  = { edge = "right", offset = -160 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 33 }
+
+[toolbars.03_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "#4a3a5c"
+align   = "center"
+left    = { edge = "right", offset = -458 }
+right   = { edge = "right", offset = -172 }
+top     = { edge = "top",   offset = 7 }
+bottom  = { edge = "top",   offset = 33 }
+
+[toolbars.04_bubble]
+type   = "image"
+path   = "art/bubble.png"
+scale  = "slice"
+slice  = [13, 2, 13, 2]
+left   = { edge = "right", offset = -150 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 33 }
+
+[toolbars.05_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 15
+fore    = "#ffffff"
+align   = "left"
+left    = { edge = "right", offset = -138 }
+right   = { edge = "right", offset = -90 }
+top     = { edge = "top",   offset = 7 }
+bottom  = { edge = "top",   offset = 33 }
+
+[toolbars.06_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 11
+fore    = "#fbd3e5"
+align   = "right"
+left    = { edge = "right", offset = -90 }
+right   = { edge = "right", offset = -20 }
+top     = { edge = "top",   offset = 7 }
+bottom  = { edge = "top",   offset = 33 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 36 }
+right         = { edge = "right", offset = -480 }
+top           = { edge = "top",   offset = 8 }
+bottom        = { edge = "top",   offset = 32 }
+align         = "left"
+spacing       = 6
+padding       = 16
+min_width     = 52
+button_height = 24
+
+[toolbars.workspace_buttons.occupied]
+label = "#4a3a5c"
+[toolbars.workspace_buttons.hover]
+label = "#4a3a5c"
+[toolbars.workspace_buttons.active]
+label = "#4a3a5c"
+[toolbars.workspace_buttons.pressed]
+label = "#ffffff"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type  = "image"
+path  = "art/ws-pressed.png"
+scale = "slice"
+slice = [12, 2, 12, 2]
+when  = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "right", offset = -13 }
+right  = { edge = "right", offset = -7 }
+top    = { edge = "top",   offset = 9 }
+bottom = { edge = "top",   offset = 15 }
+
+[toolbars.workspace_buttons.05_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 13
+fore    = "$label"
+align   = "center"

@@ -1,0 +1,27 @@
+# Crenelate Nocturne - Crenelate by moonlight. The same ornate, shaped
+# gothic pixel-art frames and toolbar (every element comes from
+# ../crenelate/theme.toml through `extends`); only the art and the colours
+# are this theme's own. make-art.py renders Crenelate's sprite geometry with
+# deeper ramps: violet and midnight-blue shadows, a cool moonlight rim on
+# the iron, two-step shading, night-blue glass in the recesses and a
+# dithered glow round the red glass, which stays the warm accent. The
+# wallpaper is layered: moon and halo, a distant blue castle, fog bands, a
+# nearer castle and a violet nave. Depth after the look of the DS
+# Castlevania games; all art original. See README.md.
+
+extends    = "../crenelate/theme.toml"
+# the font is Crenelate's (Pirata One, OFL); both themes install side by side
+font_files = ["../crenelate/fonts/PirataOne-Regular.ttf"]
+
+[vars]
+desktop_color = "#0d0a1c"
+title_idle    = "#6f6a8c"
+title_focus   = "#dfe6fa"
+text_shadow   = "#07050f"
+clock_color   = "#eef2ff"
+date_color    = "#9ab4e8"
+bar_title     = "#c6d2f2"
+ws_idle       = "#6f6a9a"
+ws_occupied   = "#b9c4ea"
+ws_hover      = "#dfe6fa"
+ws_active     = "#ffffff"

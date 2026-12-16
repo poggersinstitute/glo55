@@ -1,0 +1,295 @@
+# Marigold - flat browser chrome for Glo55, its colours sampled from the
+# flat mint / khaki / marigold Chrome-style browser in the 2026 r/unixporn
+# "cassette futurism" KDE rice. Flat fills only: no gradients, no bevels, no
+# shadows. Each window is a browser tab strip: a mint strip, the title in a
+# khaki tab with a marigold favicon dot, a marigold band and a 3px marigold
+# border; the buttons are flat grey KDE-style icons (chevron down = collapse,
+# chevron up = fullscreen, × = close, rightmost). The toolbar is a tab strip
+# too, with the clock in a cream address-bar pill. Roboto (OFL).
+
+background        = "art/desktop.png"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/Roboto-Medium.ttf", "fonts/Roboto-Regular.ttf"]
+
+[vars]
+desktop_color = "#3f9b9b"
+font          = "Roboto:style=Medium"
+font_r        = "Roboto"
+state         = "unfocused"
+border        = "#d9bf93"
+title_color   = "#72807e"
+label         = "#72807e"
+
+[[windows]]
+window_gap       = 8
+collapsed_height = 34
+
+[windows.insets]
+left   = 3
+top    = 34
+right  = 3
+bottom = 3
+
+[windows.focused]
+state       = "focused"
+border      = "#f3b562"
+title_color = "#3e3a30"
+
+[windows.00_border]
+type = "solid"
+fore = "$border"
+
+[windows.01_strip]
+type   = "solid"
+fore   = "#8cbeb2"
+left   = { edge = "left",  offset = 3 }
+right  = { edge = "right", offset = -3 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 30 }
+
+[windows.02_tab]
+type   = "image"
+path   = "art/tab.png"
+scale  = "slice"
+slice  = [8, 8, 8, 2]
+when   = "focused"
+left   = { edge = "left",  offset = 8 }
+right  = { edge = "left",  offset = 248 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 30 }
+
+[windows.03_favicon]
+type   = "image"
+path   = "art/favicon.png"
+when   = "focused"
+left   = { edge = "left",  offset = 17 }
+right  = { edge = "left",  offset = 25 }
+top    = { edge = "top",   offset = 15 }
+bottom = { edge = "top",   offset = 23 }
+
+[windows.04_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 12
+fore    = "$title_color"
+align   = "left"
+left    = { edge = "left",  offset = 30 }
+right   = { edge = "left",  offset = 238 }
+top     = { edge = "top",   offset = 7 }
+bottom  = { edge = "top",   offset = 30 }
+
+# Flat icons: chevron down (collapse), chevron up (fullscreen), × (close, rightmost).
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -74 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -74 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -74 }
+right  = { edge = "right", offset = -54 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -50 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -26 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 7 }
+bottom = { edge = "top",   offset = 27 }
+
+# ---------------------------------------------------------------- toolbar
+# A mint tab strip with a marigold band: workspaces as tabs (the current one
+# khaki), the focused title, and the date and time in a cream address pill.
+[[toolbars]]
+height = 30
+
+[toolbars.00_strip]
+type = "solid"
+fore = "#8cbeb2"
+
+[toolbars.01_band]
+type   = "solid"
+fore   = "#f3b562"
+top    = { edge = "bottom",offset = -3 }
+bottom = { edge = "bottom",offset = 0 }
+
+[toolbars.02_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 13
+fore    = "#44383e"
+align   = "center"
+left    = { edge = "left",  offset = 410 }
+right   = { edge = "right", offset = -230 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 27 }
+
+[toolbars.03_pill]
+type   = "image"
+path   = "art/pill.png"
+scale  = "slice"
+slice  = [10, 2, 10, 2]
+left   = { edge = "right", offset = -220 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 5 }
+bottom = { edge = "top",   offset = 25 }
+
+[toolbars.04_date]
+type    = "text"
+content = "$date"
+font    = "$font_r"
+size    = 12
+fore    = "#655152"
+align   = "left"
+left    = { edge = "right", offset = -206 }
+right   = { edge = "right", offset = -84 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 25 }
+
+[toolbars.05_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 13
+fore    = "#44383e"
+align   = "right"
+left    = { edge = "right", offset = -84 }
+right   = { edge = "right", offset = -20 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 25 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 6 }
+right         = { edge = "left",  offset = 400 }
+top           = { edge = "top",   offset = 6 }
+bottom        = { edge = "top",   offset = 27 }
+align         = "left"
+spacing       = 2
+padding       = 16
+min_width     = 64
+button_height = 21
+
+[toolbars.workspace_buttons.occupied]
+label = "#44383e"
+[toolbars.workspace_buttons.hover]
+label = "#44383e"
+[toolbars.workspace_buttons.active]
+label = "#3e3a30"
+[toolbars.workspace_buttons.pressed]
+label = "#3e3a30"
+
+[toolbars.workspace_buttons.00_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+scale  = "slice"
+slice  = [8, 8, 8, 2]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.01_active]
+type   = "image"
+path   = "art/ws-active.png"
+scale  = "slice"
+slice  = [8, 8, 8, 2]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.02_pressed]
+type  = "image"
+path  = "art/ws-pressed.png"
+scale = "slice"
+slice = [8, 8, 8, 2]
+when  = "pressed"
+
+[toolbars.workspace_buttons.03_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "left",  offset = 8 }
+right  = { edge = "left",  offset = 14 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 14 }
+
+[toolbars.workspace_buttons.04_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 12
+fore    = "$label"
+align   = "center"

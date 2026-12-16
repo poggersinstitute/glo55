@@ -1,0 +1,333 @@
+# Paper - monochrome e-ink typography for Glo55, after the 2026 r/unixporn
+# e-ink "writing machine" rices: warm paper, black ink, serif italics and a
+# monospace for numbers. No images at all except the paper wallpaper: the
+# frames are solid elements and the buttons are glyphs (− ↗ ×, close
+# rightmost) that invert on hover. The focused window's title bar is an ink
+# block; unfocused ones are paper with a thin rule. IBM Plex Serif Italic
+# and IBM Plex Mono (OFL). See README.md.
+
+background        = "art/desktop.jpg"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/IBMPlexSerif-Italic.ttf", "fonts/IBMPlexMono-Regular.ttf"]
+
+[vars]
+desktop_color = "#f4f1ea"
+serif         = "IBM Plex Serif:style=Italic"
+mono          = "IBM Plex Mono"
+paper         = "#f4f1ea"
+ink           = "#1a1a1a"
+border        = "#a8a294"
+bar           = "#f4f1ea"
+rule          = "#cfc9bc"
+title_color   = "#6b6b6b"
+glyph         = "#6b6b6b"
+hover_bg      = "#1a1a1a"
+hover_fg      = "#f4f1ea"
+label         = "#a8a294"
+
+[[windows]]
+window_gap       = 8
+collapsed_height = 24
+
+[windows.insets]
+left   = 4
+top    = 24
+right  = 4
+bottom = 4
+
+[windows.focused]
+border      = "#1a1a1a"
+bar         = "#1a1a1a"
+rule        = "#1a1a1a"
+title_color = "#f4f1ea"
+glyph       = "#f4f1ea"
+hover_bg    = "#f4f1ea"
+hover_fg    = "#1a1a1a"
+
+[windows.00_border]
+type = "solid"
+fore = "$border"
+
+[windows.01_bar]
+type   = "solid"
+fore   = "$bar"
+left   = { edge = "left",  offset = 1 }
+right  = { edge = "right", offset = -1 }
+top    = { edge = "top",   offset = 1 }
+bottom = { edge = "bottom",   offset = -1 }
+
+[windows.02_rule]
+type   = "solid"
+fore   = "$rule"
+left   = { edge = "left",  offset = 1 }
+right  = { edge = "right", offset = -1 }
+top    = { edge = "top",   offset = 23 }
+bottom = { edge = "top",   offset = 24 }
+
+[windows.03_title]
+type    = "text"
+content = "$title"
+font    = "$serif"
+size    = 14
+fore    = "$title_color"
+align   = "left"
+left    = { edge = "left",  offset = 12 }
+right   = { edge = "right", offset = -80 }
+top     = { edge = "top",   offset = 1 }
+bottom  = { edge = "top",   offset = 23 }
+
+# Glyph buttons: − collapse, ↗ fullscreen, × close (rightmost); they invert on hover.
+[windows.10_collapse_hover]
+type   = "solid"
+fore   = "$hover_bg"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -68 }
+right  = { edge = "right", offset = -48 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.11_collapse_pressed]
+type   = "solid"
+fore   = "#6b6b6b"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -68 }
+right  = { edge = "right", offset = -48 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.12_collapse]
+type    = "text"
+content = "−"
+font    = "$mono"
+size    = 14
+fore    = "$glyph"
+align   = "center"
+action  = "collapse"
+unless  = "hover"
+left    = { edge = "right", offset = -68 }
+right   = { edge = "right", offset = -48 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+[windows.13_collapse_hot]
+type    = "text"
+content = "−"
+font    = "$mono"
+size    = 14
+fore    = "$hover_fg"
+align   = "center"
+action  = "collapse"
+when    = "hover"
+left    = { edge = "right", offset = -68 }
+right   = { edge = "right", offset = -48 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+[windows.20_fullscreen_hover]
+type   = "solid"
+fore   = "$hover_bg"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -46 }
+right  = { edge = "right", offset = -26 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.21_fullscreen_pressed]
+type   = "solid"
+fore   = "#6b6b6b"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -46 }
+right  = { edge = "right", offset = -26 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.22_fullscreen]
+type    = "text"
+content = "↗"
+font    = "$mono"
+size    = 14
+fore    = "$glyph"
+align   = "center"
+action  = "fullscreen"
+unless  = "hover"
+left    = { edge = "right", offset = -46 }
+right   = { edge = "right", offset = -26 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+[windows.23_fullscreen_hot]
+type    = "text"
+content = "↗"
+font    = "$mono"
+size    = 14
+fore    = "$hover_fg"
+align   = "center"
+action  = "fullscreen"
+when    = "hover"
+left    = { edge = "right", offset = -46 }
+right   = { edge = "right", offset = -26 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+[windows.30_close_hover]
+type   = "solid"
+fore   = "$hover_bg"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -24 }
+right  = { edge = "right", offset = -4 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.31_close_pressed]
+type   = "solid"
+fore   = "#6b6b6b"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -24 }
+right  = { edge = "right", offset = -4 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 22 }
+
+[windows.32_close]
+type    = "text"
+content = "×"
+font    = "$mono"
+size    = 14
+fore    = "$glyph"
+align   = "center"
+action  = "close"
+unless  = "hover"
+left    = { edge = "right", offset = -24 }
+right   = { edge = "right", offset = -4 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+[windows.33_close_hot]
+type    = "text"
+content = "×"
+font    = "$mono"
+size    = 14
+fore    = "$hover_fg"
+align   = "center"
+action  = "close"
+when    = "hover"
+left    = { edge = "right", offset = -24 }
+right   = { edge = "right", offset = -4 }
+top     = { edge = "top",   offset = 3 }
+bottom  = { edge = "top",   offset = 22 }
+
+# ---------------------------------------------------------------- toolbar
+# A strip of paper with an ink rule: workspace numerals (the current one an
+# ink block), the focused title in italics, the date and the time.
+[[toolbars]]
+height = 24
+
+[toolbars.00_paper]
+type = "solid"
+fore = "#f4f1ea"
+
+[toolbars.01_rule]
+type   = "solid"
+fore   = "$border"
+top    = { edge = "bottom",offset = -1 }
+bottom = { edge = "bottom",offset = 0 }
+
+[toolbars.02_title]
+type    = "text"
+content = "glo55. $title."
+font    = "$serif"
+size    = 14
+fore    = "#1a1a1a"
+align   = "center"
+left    = { edge = "left",  offset = 200 }
+right   = { edge = "right", offset = -250 }
+top     = { edge = "top",   offset = 0 }
+bottom  = { edge = "top",   offset = 23 }
+
+[toolbars.03_date]
+type    = "text"
+content = "$date"
+font    = "$serif"
+size    = 13
+fore    = "#6b6b6b"
+align   = "right"
+left    = { edge = "right", offset = -240 }
+right   = { edge = "right", offset = -92 }
+top     = { edge = "top",   offset = 0 }
+bottom  = { edge = "top",   offset = 23 }
+
+[toolbars.04_time]
+type    = "text"
+content = "$time"
+font    = "$mono"
+size    = 13
+fore    = "#1a1a1a"
+align   = "right"
+left    = { edge = "right", offset = -86 }
+right   = { edge = "right", offset = -10 }
+top     = { edge = "top",   offset = 0 }
+bottom  = { edge = "top",   offset = 23 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 6 }
+right         = { edge = "left",  offset = 190 }
+top           = { edge = "top",   offset = 3 }
+bottom        = { edge = "top",   offset = 21 }
+align         = "left"
+spacing       = 2
+padding       = 8
+min_width     = 24
+button_height = 18
+
+[toolbars.workspace_buttons.occupied]
+label = "#1a1a1a"
+[toolbars.workspace_buttons.hover]
+label = "#1a1a1a"
+[toolbars.workspace_buttons.active]
+label = "#f4f1ea"
+[toolbars.workspace_buttons.pressed]
+label = "#f4f1ea"
+
+[toolbars.workspace_buttons.00_hover]
+type   = "solid"
+fore   = "#e2ddd1"
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.01_active]
+type   = "solid"
+fore   = "#1a1a1a"
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.02_pressed]
+type = "solid"
+fore = "#6b6b6b"
+when = "pressed"
+
+[toolbars.workspace_buttons.03_occupied]
+type   = "solid"
+fore   = "#1a1a1a"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "left",  offset = 6 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "bottom",offset = -3 }
+bottom = { edge = "bottom",offset = -2 }
+
+[toolbars.workspace_buttons.04_label]
+type    = "text"
+content = "$number"
+font    = "$mono"
+size    = 13
+fore    = "$label"
+align   = "center"

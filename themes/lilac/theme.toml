@@ -1,0 +1,364 @@
+# Lilac - crisp Windows 3.1 / 95 style windows in a dusty lilac-grey for
+# Glo55, after a lofi illustrated retro-desktop picture: a dark plum outer
+# outline, a raised lilac-grey frame band, a thin dark inner line round the
+# title row and the client (the classic double-line frame), square corners.
+# The title row is the frame's colour (no gradient) over a dark rule, with
+# an inset bevel; at its left a square icon box with a document glyph and
+# two slate-teal discs, the title in a plain bold grotesque, and square
+# bevelled buttons at the right: collapse (a thick bar at the top),
+# fullscreen (a little window) and close (dusty rose, a thin dark X,
+# rightmost). A carmine (or ocher) bevelled toolbar with mustard-yellow
+# lettering, on a lavender-violet grid; a soft print grain over it all.
+# All art is original, drawn by make-art.py; Arimo Bold (OFL). See README.md.
+
+background = "art/desktop.png"
+font_files = ["fonts/Arimo-Bold.ttf"]
+
+[vars]
+# the toolbar's red: "carmine" (the default) or "ocher"
+toolbar       = "carmine"
+desktop_color = "#967dc3"
+font          = "Arimo:style=Bold"
+state         = "unfocused"
+title_color   = "#4e404b"
+plum          = "#1c0f1a"
+yellow        = "#e8c66a"
+yellow_pale   = "#efdca6"
+label         = "$yellow"
+
+[[windows]]
+window_gap       = 10
+collapsed_height = 50
+
+[windows.insets]
+left   = 9
+top    = 41
+right  = 9
+bottom = 9
+
+[windows.focused]
+state       = "focused"
+title_color = "$plum"
+
+# ---- the frame: straight edges tile (only the grain repeats), the corner
+# pieces sit on top.
+
+[windows.00_left]
+type   = "image"
+path   = "art/$state/left.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 9 }
+top    = { edge = "top",   offset = 41 }
+bottom = { edge = "bottom",offset = -9 }
+
+[windows.01_right]
+type   = "image"
+path   = "art/$state/right.png"
+scale  = "tile"
+left   = { edge = "right", offset = -9 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top",   offset = 41 }
+bottom = { edge = "bottom",offset = -9 }
+
+[windows.02_top]
+type   = "image"
+path   = "art/$state/top.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 12 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 41 }
+
+[windows.03_bottom]
+type   = "image"
+path   = "art/$state/bottom.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 12 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "bottom",offset = -9 }
+bottom = { edge = "bottom",offset = 0 }
+
+[windows.04_corner_tl]
+type   = "image"
+path   = "art/$state/corner-tl.png"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 12 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 41 }
+
+[windows.05_corner_tr]
+type   = "image"
+path   = "art/$state/corner-tr.png"
+left   = { edge = "right", offset = -12 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top",   offset = 0 }
+bottom = { edge = "top",   offset = 41 }
+
+[windows.06_corner_bl]
+type   = "image"
+path   = "art/$state/corner-bl.png"
+left   = { edge = "left",  offset = 0 }
+right  = { edge = "left",  offset = 12 }
+top    = { edge = "bottom",offset = -9 }
+bottom = { edge = "bottom",offset = 0 }
+
+[windows.07_corner_br]
+type   = "image"
+path   = "art/$state/corner-br.png"
+left   = { edge = "right", offset = -12 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "bottom",offset = -9 }
+bottom = { edge = "bottom",offset = 0 }
+
+# ---- the title row: the icon box, the title, three bevelled buttons
+
+[windows.08_icon]
+type   = "image"
+path   = "art/$state/icon.png"
+left   = { edge = "left",  offset = 9 }
+right  = { edge = "left",  offset = 41 }
+top    = { edge = "top",   offset = 9 }
+bottom = { edge = "top",   offset = 39 }
+
+[windows.09_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 20
+fore    = "$title_color"
+align   = "left"
+left    = { edge = "left",  offset = 49 }
+right   = { edge = "right", offset = -96 }
+top     = { edge = "top",   offset = 9 }
+bottom  = { edge = "top",   offset = 39 }
+
+# Square 24px buttons with a dark outline and a raised bevel (inverted when
+# pressed): collapse, fullscreen, close (rightmost). The whole square clicks.
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -90 }
+right  = { edge = "right", offset = -66 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -90 }
+right  = { edge = "right", offset = -66 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -90 }
+right  = { edge = "right", offset = -66 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -63 }
+right  = { edge = "right", offset = -39 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -63 }
+right  = { edge = "right", offset = -39 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -63 }
+right  = { edge = "right", offset = -39 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -36 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -36 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -36 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 12 }
+bottom = { edge = "top",   offset = 36 }
+
+# ---------------------------------------------------------------- toolbar
+# A bevelled carmine bar along the top (or ocher, with toolbar = "ocher"
+# above) on a dark plum rule: the mark, raised workspace buttons (the
+# current one pressed in), the focused title, and the clock and date in a
+# sunken box, all lettered in mustard yellow.
+[[toolbars]]
+height   = 36
+position = "top"
+
+[toolbars.00_strip]
+type  = "image"
+path  = "art/$toolbar/strip.png"
+scale = "tile"
+
+[toolbars.01_logo]
+type   = "image"
+path   = "art/logo.png"
+left   = { edge = "left",  offset = 6 }
+right  = { edge = "left",  offset = 32 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 30 }
+
+[toolbars.02_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 15
+fore    = "$yellow"
+align   = "center"
+left    = { edge = "left",  offset = 480 }
+right   = { edge = "right", offset = -216 }
+top     = { edge = "top",   offset = 2 }
+bottom  = { edge = "top",   offset = 31 }
+
+[toolbars.03_clock_box]
+type   = "image"
+path   = "art/$toolbar/clock.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+left   = { edge = "right", offset = -200 }
+right  = { edge = "right", offset = -6 }
+top    = { edge = "top",   offset = 4 }
+bottom = { edge = "top",   offset = 30 }
+
+[toolbars.04_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 16
+fore    = "$yellow"
+align   = "left"
+left    = { edge = "right", offset = -188 }
+right   = { edge = "right", offset = -116 }
+top     = { edge = "top",   offset = 4 }
+bottom  = { edge = "top",   offset = 30 }
+
+[toolbars.05_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 14
+fore    = "$yellow_pale"
+align   = "right"
+left    = { edge = "right", offset = -120 }
+right   = { edge = "right", offset = -16 }
+top     = { edge = "top",   offset = 4 }
+bottom  = { edge = "top",   offset = 30 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 40 }
+right         = { edge = "left",  offset = 470 }
+top           = { edge = "top",   offset = 4 }
+bottom        = { edge = "top",   offset = 30 }
+align         = "left"
+spacing       = 4
+padding       = 18
+min_width     = 56
+button_height = 26
+
+[toolbars.workspace_buttons.occupied]
+label = "$yellow"
+[toolbars.workspace_buttons.hover]
+label = "$yellow"
+[toolbars.workspace_buttons.active]
+label = "$yellow"
+[toolbars.workspace_buttons.pressed]
+label = "$yellow"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/$toolbar/ws-idle.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/$toolbar/ws-hover.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/$toolbar/ws-active.png"
+scale  = "slice"
+slice  = [6, 6, 6, 6]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type  = "image"
+path  = "art/$toolbar/ws-pressed.png"
+scale = "slice"
+slice = [6, 6, 6, 6]
+when  = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/$toolbar/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "left",  offset = -3, ratio = 0.5 }
+right  = { edge = "left",  offset = 3, ratio = 0.5 }
+top    = { edge = "bottom",offset = -7 }
+bottom = { edge = "bottom",offset = -4 }
+
+[toolbars.workspace_buttons.05_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 15
+fore    = "$label"
+align   = "center"
+top     = { edge = "top",   offset = 0 }
+bottom  = { edge = "bottom",offset = -2 }

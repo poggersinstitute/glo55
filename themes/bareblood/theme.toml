@@ -1,0 +1,413 @@
+# Bareblood - chunky rendered gunmetal for Glo55, after the "BAREBLOOD"
+# gothic rice on r/unixporn (2026): very heavy, sculpted dark-silver window
+# frames (a twisted rope roll, a recessed plate with a braid of thorn vines
+# crossing at rubies, a bead moulding), a bat wing and quatrefoil bosses at
+# the corners, chrome orb buttons on a pipe (- Pi dagger), a ruby heart
+# pendant, and a desktop with the screen's own thorny iron border painted
+# round it (a 9-slice, so it fits any screen) with generous margins kept
+# clear so the border always shows. Every piece is original art, drawn and
+# rendered by make-art.py; see README.md. UnifrakturCook (OFL) for text.
+
+background       = "art/desktop.png"
+background_scale = "frame"
+background_slice = [240, 240, 240, 240]
+font_files       = ["fonts/UnifrakturCook-Bold.ttf"]
+
+# room round the tiling area for the screen border (the bottom bar, with the
+# crest, keeps the bottom clear)
+[margins]
+left   = 64
+right  = 64
+top    = 4
+
+[vars]
+desktop_color = "#110609"
+font          = "UnifrakturCook"
+state         = "unfocused"
+title_idle    = "#8a8290"
+title_focus   = "#ece8f2"
+title_color   = "$title_idle"
+text_shadow   = "#050204"
+clock_color   = "#f4f1f8"
+date_color    = "#c9c4d0"
+ws_idle       = "#b7b1be"
+ws_occupied   = "#ffffff"
+ws_hover      = "#ffffff"
+ws_active     = "#ffffff"
+label         = "$ws_idle"
+
+[[windows]]
+window_gap       = 6
+shaped           = true
+collapsed_height = 90
+
+[windows.insets]
+left   = 44
+top    = 90
+right  = 44
+bottom = 44
+
+[windows.focused]
+state       = "focused"
+title_color = "$title_focus"
+
+
+# ---- the frame. The edges tile under everything (each one full length, so
+# a corner's overlay always has band under it), then the overlays.
+
+[windows.00_side_left]
+type   = "image"
+path   = "art/$state/side-left.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "left", offset = 44 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "bottom", offset = 0 }
+
+[windows.01_side_right]
+type   = "image"
+path   = "art/$state/side-right.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "right", offset = -44 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "bottom", offset = 0 }
+
+[windows.02_bottom]
+type   = "image"
+path   = "art/$state/bottom.png"
+scale  = "tile"
+unless = "collapsed"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "bottom", offset = -44 }
+bottom = { edge = "bottom", offset = 0 }
+
+[windows.03_top]
+type   = "image"
+path   = "art/$state/top.png"
+scale  = "tile"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 90 }
+
+# the title well: pointed ends kept, the middle stretched
+
+[windows.04_well]
+type   = "image"
+path   = "art/$state/well.png"
+scale  = "slice"
+slice  = [30, 8, 30, 8]
+left   = { edge = "left", offset = 96 }
+right  = { edge = "left", offset = 40, ratio = 0.5 }
+top    = { edge = "top", offset = 38 }
+bottom = { edge = "top", offset = 76 }
+
+[windows.05_title]
+type   = "text"
+content= "$title"
+font   = "$font"
+size   = 19
+fore   = "$title_color"
+shadow = "$text_shadow"
+align  = "left"
+left   = { edge = "left", offset = 124 }
+right  = { edge = "left", offset = 12, ratio = 0.5 }
+top    = { edge = "top", offset = 39 }
+bottom = { edge = "top", offset = 75 }
+
+[windows.06_corner_tl]
+type   = "image"
+path   = "art/$state/corner-tl.png"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "left", offset = 150 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 150 }
+
+[windows.07_corner_tr]
+type   = "image"
+path   = "art/$state/corner-tr.png"
+left   = { edge = "right", offset = -230 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 150 }
+
+[windows.08_corner_bl]
+type   = "image"
+path   = "art/$state/corner-bl.png"
+unless = "collapsed"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "left", offset = 110 }
+top    = { edge = "bottom", offset = -110 }
+bottom = { edge = "bottom", offset = 0 }
+
+[windows.09_corner_br]
+type   = "image"
+path   = "art/$state/corner-br.png"
+unless = "collapsed"
+left   = { edge = "right", offset = -110 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "bottom", offset = -110 }
+bottom = { edge = "bottom", offset = 0 }
+
+[windows.10_pendant]
+type   = "image"
+path   = "art/$state/pendant.png"
+unless = "collapsed"
+left   = { edge = "left", offset = -38, ratio = 0.5 }
+right  = { edge = "left", offset = 38, ratio = 0.5 }
+top    = { edge = "bottom", offset = -54 }
+bottom = { edge = "bottom", offset = 0 }
+
+# chrome orbs on the pipe: collapse (-), fullscreen (Pi), close (dagger, rightmost). 36x36.
+
+[windows.20_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -164 }
+right  = { edge = "right", offset = -128 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.21_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -164 }
+right  = { edge = "right", offset = -128 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.22_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -164 }
+right  = { edge = "right", offset = -128 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.30_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -126 }
+right  = { edge = "right", offset = -90 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.31_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -126 }
+right  = { edge = "right", offset = -90 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.32_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -126 }
+right  = { edge = "right", offset = -90 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.40_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.41_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+[windows.42_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -88 }
+right  = { edge = "right", offset = -52 }
+top    = { edge = "top", offset = 16 }
+bottom = { edge = "top", offset = 52 }
+
+# ---------------------------------------------------------------- top bar
+# A shaped iron band: a tracery arcade of pointed lancets between rope rails,
+# a finial hanging under every column, quatrefoil end caps, a rose medallion
+# with bat wings at the centre, chrome orb workspaces and the clock plate.
+[[toolbars]]
+monitor = 0        # both bars on the first monitor (others get this one alone)
+height  = 64
+shaped  = true
+
+
+[toolbars.00_band]
+type   = "image"
+path   = "art/tb-band.png"
+scale  = "tile"
+
+[toolbars.01_cap_left]
+type   = "image"
+path   = "art/tb-cap-left.png"
+left   = { edge = "left", offset = 0 }
+right  = { edge = "left", offset = 72 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 64 }
+
+[toolbars.02_cap_right]
+type   = "image"
+path   = "art/tb-cap-right.png"
+left   = { edge = "right", offset = -72 }
+right  = { edge = "right", offset = 0 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 64 }
+
+[toolbars.03_medallion]
+type   = "image"
+path   = "art/tb-medallion.png"
+left   = { edge = "left", offset = -130, ratio = 0.5 }
+right  = { edge = "left", offset = 130, ratio = 0.5 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 64 }
+
+[toolbars.04_clock_plate]
+type   = "image"
+path   = "art/tb-plate.png"
+scale  = "slice"
+slice  = [18, 8, 18, 8]
+left   = { edge = "right", offset = -244 }
+right  = { edge = "right", offset = -76 }
+top    = { edge = "top", offset = 1 }
+bottom = { edge = "top", offset = 51 }
+
+[toolbars.05_time]
+type   = "text"
+content= "$time"
+font   = "$font"
+size   = 22
+fore   = "$clock_color"
+shadow = "$text_shadow"
+align  = "center"
+left   = { edge = "right", offset = -236 }
+right  = { edge = "right", offset = -84 }
+top    = { edge = "top", offset = 3 }
+bottom = { edge = "top", offset = 30 }
+
+[toolbars.06_date]
+type   = "text"
+content= "$date"
+font   = "$font"
+size   = 14
+fore   = "$date_color"
+shadow = "$text_shadow"
+align  = "center"
+left   = { edge = "right", offset = -236 }
+right  = { edge = "right", offset = -84 }
+top    = { edge = "top", offset = 27 }
+bottom = { edge = "top", offset = 48 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 78 }
+right         = { edge = "left",  offset = -146, ratio = 0.5 }
+top           = { edge = "top",   offset = 6 }
+bottom        = { edge = "top",   offset = 46 }
+align         = "left"
+spacing       = 6
+padding       = 0
+min_width     = 40
+max_width     = 40
+button_height = 40
+
+[toolbars.workspace_buttons.occupied]
+label = "$ws_occupied"
+[toolbars.workspace_buttons.hover]
+label = "$ws_hover"
+[toolbars.workspace_buttons.active]
+label = "$ws_active"
+[toolbars.workspace_buttons.pressed]
+label = "$ws_hover"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type   = "image"
+path   = "art/ws-pressed.png"
+when   = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "left", offset = -4, ratio = 0.5 }
+right  = { edge = "left", offset = 4, ratio = 0.5 }
+top    = { edge = "bottom", offset = -9 }
+bottom = { edge = "bottom", offset = -1 }
+
+[toolbars.workspace_buttons.05_label]
+type   = "text"
+content= "$number"
+font   = "$font"
+size   = 19
+fore   = "$label"
+shadow = "$text_shadow"
+align  = "center"
+top    = { edge = "top", offset = 7 }
+bottom = { edge = "bottom", offset = -9 }
+
+# ---------------------------------------------------------------- the crest
+# A shaped bottom bar that is only the crest (a ruby heart in a crown of
+# thorns with bat wings); everything else is cut away, so the bar just keeps
+# the bottom of the screen clear for the painted border.
+[[toolbars]]
+monitor  = 0
+position = "bottom"
+height   = 96
+shaped   = true
+
+
+[toolbars.00_crest]
+type   = "image"
+path   = "art/crest.png"
+left   = { edge = "left", offset = -150, ratio = 0.5 }
+right  = { edge = "left", offset = 150, ratio = 0.5 }
+top    = { edge = "top", offset = 0 }
+bottom = { edge = "top", offset = 96 }

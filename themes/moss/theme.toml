@@ -1,0 +1,285 @@
+# Moss - Everforest-toned soft chrome for Glo55, after the popular 2026
+# r/unixporn Everforest rices: dark green-grey panels, rounded corners and a
+# sage outline on the focused window, three coloured dot buttons (yellow
+# collapse, green fullscreen, red close - rightmost) that show their glyph on
+# hover, and a toolbar of pills: clock, workspaces (the current one green) and
+# the focused title, over a misty pine-forest wallpaper. Rounded corners are
+# hard 1-bit SHAPE cuts. JetBrains Mono Bold (OFL). See README.md.
+
+background        = "art/desktop.jpg"
+background_scale  = "cover"
+background_filter = "linear"
+font_files        = ["fonts/JetBrainsMono-Bold.ttf"]
+
+[vars]
+desktop_color = "#2d353b"
+font          = "JetBrains Mono:style=Bold"
+state         = "unfocused"
+title_color   = "#859289"
+label         = "#859289"
+
+[[windows]]
+window_gap       = 10
+shaped           = true
+collapsed_height = 28
+
+[windows.insets]
+left   = 4
+top    = 28
+right  = 4
+bottom = 4
+
+[windows.focused]
+state       = "focused"
+title_color = "#d3c6aa"
+
+[windows.00_frame]
+type   = "image"
+path   = "art/$state/frame.png"
+scale  = "slice"
+slice  = [12, 28, 12, 12]
+unless = "collapsed"
+
+[windows.01_bar]
+type  = "image"
+path  = "art/$state/bar.png"
+scale = "slice"
+slice = [12, 12, 12, 12]
+when  = "collapsed"
+
+[windows.02_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 12
+fore    = "$title_color"
+align   = "left"
+left    = { edge = "left",  offset = 14 }
+right   = { edge = "right", offset = -72 }
+top     = { edge = "top",   offset = 2 }
+bottom  = { edge = "top",   offset = 26 }
+
+# Dots: collapse (yellow), fullscreen (green), close (red, rightmost); glyphs on hover.
+[windows.10_collapse]
+type   = "image"
+path   = "art/$state/btn-collapse.png"
+action = "collapse"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -48 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.11_collapse_hover]
+type   = "image"
+path   = "art/btn-collapse-hover.png"
+action = "collapse"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -48 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.12_collapse_pressed]
+type   = "image"
+path   = "art/btn-collapse-pressed.png"
+action = "collapse"
+when   = "pressed"
+left   = { edge = "right", offset = -60 }
+right  = { edge = "right", offset = -48 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.20_fullscreen]
+type   = "image"
+path   = "art/$state/btn-fullscreen.png"
+action = "fullscreen"
+left   = { edge = "right", offset = -42 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.21_fullscreen_hover]
+type   = "image"
+path   = "art/btn-fullscreen-hover.png"
+action = "fullscreen"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -42 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.22_fullscreen_pressed]
+type   = "image"
+path   = "art/btn-fullscreen-pressed.png"
+action = "fullscreen"
+when   = "pressed"
+left   = { edge = "right", offset = -42 }
+right  = { edge = "right", offset = -30 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.30_close]
+type   = "image"
+path   = "art/$state/btn-close.png"
+action = "close"
+left   = { edge = "right", offset = -24 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.31_close_hover]
+type   = "image"
+path   = "art/btn-close-hover.png"
+action = "close"
+when   = "hover"
+unless = "pressed"
+left   = { edge = "right", offset = -24 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+[windows.32_close_pressed]
+type   = "image"
+path   = "art/btn-close-pressed.png"
+action = "close"
+when   = "pressed"
+left   = { edge = "right", offset = -24 }
+right  = { edge = "right", offset = -12 }
+top    = { edge = "top",   offset = 8 }
+bottom = { edge = "top",   offset = 20 }
+
+# ---------------------------------------------------------------- toolbar
+# Pills on a dim strip: the clock (left), the workspaces (the current one
+# green, occupied ones with a dot) and the focused title (right).
+[[toolbars]]
+height = 34
+
+[toolbars.00_strip]
+type = "solid"
+fore = "#232a2e"
+
+[toolbars.01_clock_pill]
+type   = "image"
+path   = "art/pill.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+left   = { edge = "left",  offset = 8 }
+right  = { edge = "left",  offset = 170 }
+top    = { edge = "top",   offset = 5 }
+bottom = { edge = "top",   offset = 29 }
+
+[toolbars.02_time]
+type    = "text"
+content = "$time"
+font    = "$font"
+size    = 13
+fore    = "#a7c080"
+align   = "left"
+left    = { edge = "left",  offset = 20 }
+right   = { edge = "left",  offset = 70 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 29 }
+
+[toolbars.03_date]
+type    = "text"
+content = "$date"
+font    = "$font"
+size    = 11
+fore    = "#859289"
+align   = "right"
+left    = { edge = "left",  offset = 70 }
+right   = { edge = "left",  offset = 158 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 29 }
+
+[toolbars.04_title_pill]
+type   = "image"
+path   = "art/pill.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+left   = { edge = "right", offset = -380 }
+right  = { edge = "right", offset = -8 }
+top    = { edge = "top",   offset = 5 }
+bottom = { edge = "top",   offset = 29 }
+
+[toolbars.05_title]
+type    = "text"
+content = "$title"
+font    = "$font"
+size    = 12
+fore    = "#d3c6aa"
+align   = "center"
+left    = { edge = "right", offset = -366 }
+right   = { edge = "right", offset = -22 }
+top     = { edge = "top",   offset = 5 }
+bottom  = { edge = "top",   offset = 29 }
+
+[toolbars.workspace_buttons]
+left          = { edge = "left",  offset = 180 }
+right         = { edge = "right", offset = -390 }
+top           = { edge = "top",   offset = 5 }
+bottom        = { edge = "top",   offset = 29 }
+align         = "left"
+spacing       = 6
+padding       = 14
+min_width     = 44
+button_height = 24
+
+[toolbars.workspace_buttons.occupied]
+label = "#d3c6aa"
+[toolbars.workspace_buttons.hover]
+label = "#d3c6aa"
+[toolbars.workspace_buttons.active]
+label = "#232a2e"
+[toolbars.workspace_buttons.pressed]
+label = "#232a2e"
+
+[toolbars.workspace_buttons.00_idle]
+type   = "image"
+path   = "art/ws-idle.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+unless = "active,hover,pressed"
+
+[toolbars.workspace_buttons.01_hover]
+type   = "image"
+path   = "art/ws-hover.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+when   = "hover"
+unless = "active,pressed"
+
+[toolbars.workspace_buttons.02_active]
+type   = "image"
+path   = "art/ws-active.png"
+scale  = "slice"
+slice  = [12, 2, 12, 2]
+when   = "active"
+unless = "pressed"
+
+[toolbars.workspace_buttons.03_pressed]
+type  = "image"
+path  = "art/ws-pressed.png"
+scale = "slice"
+slice = [12, 2, 12, 2]
+when  = "pressed"
+
+[toolbars.workspace_buttons.04_dot]
+type   = "image"
+path   = "art/ws-dot.png"
+when   = "occupied"
+unless = "active,pressed"
+left   = { edge = "right", offset = -12 }
+right  = { edge = "right", offset = -7 }
+top    = { edge = "top",   offset = 10 }
+bottom = { edge = "top",   offset = 15 }
+
+[toolbars.workspace_buttons.05_label]
+type    = "text"
+content = "$workspace"
+font    = "$font"
+size    = 11
+fore    = "$label"
+align   = "center"

@@ -1,0 +1,106 @@
+# glo55, ported to Qaldron
+
+This is [glo55](https://github.com/poggersinstitute/glo55) (the V tiling window manager with
+pixel-exact themes, at its commit 245ce78) rewritten in Qaldron, using the C bindings that landed
+in Qaldron f3fd572. It reads the same `config.toml`, loads the same themes, writes the same log
+lines, and passes glo55's own test scripts, which are included here unchanged.
+
+Everything glo55's README lists under "What works" is ported: master/stack tiling, per-monitor
+workspaces (Xinerama), themed toolbars (workspace buttons, title, clock, CPU meter, auto-hide,
+shaped toolbars, several per monitor), focus follows mouse, floating dialogs, every keybinding
+action, roll-up (collapse/restore), fullscreen (also `_NET_WM_STATE_FULLSCREEN` from clients),
+reload in place (a broken config or theme is refused and logged), restart with every window kept,
+shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, and the
+`make install` layout (`PREFIX`, `DESTDIR`, `~/.config/glo55`, the installed `share/glo55`).
+
+## Files
+
+    glo55.q          the window manager: state, frames, toolbars, workspaces, events, reload, restart
+    layout.q         master/stack tiling, floating and rolled-up windows
+    theme.q          theme.toml: elements, states, insets, toolbars, validation
+    config.q         config.toml, keybindings, where config and themes are found
+    paint.q          drawing: solids, gradients, images (gdk-pixbuf), patterns, text (FreeType + fontconfig)
+    toml.q           a TOML reader
+    x11.q            the C libraries: Xlib, Xext (shape), Xinerama, Xi, FreeType, fontconfig, gdk-pixbuf, libc
+    base.q           rectangles, insets, string helpers
+    prefix.q         written by build.sh: the install prefix
+    build.sh, Makefile
+    config.toml, themes/, dist/glo55.desktop, test/    copied from glo55 unchanged (bar the .desktop comment)
+    harness/         runs glo55's tests against this build under Xvfb
+
+## Building
+
+You need a Qaldron checkout at f3fd572 or later with its native compiler built
+(`build/native/qaldron-native`), clang, and the development libraries for X11, Xext, Xinerama, Xi,
+FreeType, fontconfig and gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev
+libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`).
+
+    QALDRON=~/src/qaldron ./build.sh          # -> build/glo55
+    make QALDRON=~/src/qaldron && sudo make install     # PREFIX=/usr/local by default
+    make install DESTDIR=stage PREFIX=/usr              # staged, for packaging
+
+Run it from `~/.xinitrc` as `glo55` (or `glo55 -c path/to/config.toml`), or pick Glo55 in a
+display manager. `GLO55_DEBUG=1` turns on debug logging. Config and theme lookup are as in glo55's
+README: `-c`, then `$GLO55_CONFIG`, then `./config.toml`, then `~/.config/glo55/config.toml`,
+then the installed one;
+themes next to the config, then `~/.config/glo55/themes/`, then the installed themes. The
+installed `share/glo55` is found beside the binary (`bin/../share/glo55`) as well as under the
+prefix, so an unpacked tree runs from wherever it is.
+
+## Test harness
+
+    harness/run-themes.sh            # every theme
+    harness/run-themes.sh --all      # every theme plus the one-screen feature tests
+    harness/run-themes.sh paper session   # by name (test/NAME.sh; "default" = test/functional.sh)
+
+Each test runs glo55's own script from `test/` in a fresh Xvfb. glo55's scripts drive the session
+with xdotool, xwininfo, xprop, wmctrl, xdpyinfo and xterm/xclock/xeyes; the harness puts stand-ins
+for those on `PATH` (`harness/fakex.py`, Python and ctypes over libX11 and libXtst), so nothing
+from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python3. Logs go to
+`harness/results/`, and `harness/RESULTS.txt` has the last full run.
+
+### Results (Xvfb on Ubuntu 24.04, 2026-12-16)
+
+All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass in full:
+
+- **default** (functional) 74, **bluesteel** 15, **fossils** 35, **corpo** 39, **fresh-breath** 95
+  (all four palettes), **geo55** 35, **pinkline** 37, **hyper-aero** 21, **red-velvet** 21,
+  **cassette-deck** 21, **moss** 21, **sekai-pop** 21, **marigold** 21, **crenelate** 26,
+  **crenelate-nocturne** 28, **bareblood** 30, **riso** 30, **lilac** 29 checks, none failing.
+- **paper**: 19 pass, 2 fail. `test/paper.sh` still expects the 2px insets that the commit
+  "Personal tweaks to the Paper theme" (26facb6) changed to 4px. With the theme from before that
+  commit the script passes 21 of 21, so the test is behind the theme, not the port.
+- **session** (reload, broken reload, restart) 75, **floating** 46, **screen_margins** 8,
+  **shaped_toolbar** 10, **multiple_toolbars** 11, **frame_background** 24, **stress** 8,
+  **install** 55, none failing.
+- **unicode**: 12 pass, 3 fail. The three checks ask for Noto Sans and a Noto CJK font, which
+  aren't installed on the machine the harness ran on.
+- **multimonitor** and **workspace_buttons** aren't in `--all`: they need two monitors side by
+  side, and Xvfb reports every screen at 0,0. glo55's scripts use Xephyr for these; run them by name
+  with `XEPHYR=1` and `DISPLAY` set where Xephyr is installed.
+
+## Differences from the V build
+
+- Text is drawn with FreeType and fontconfig directly instead of Xft. Fonts, fallback and
+  positions match the tests, but antialiasing can differ from Xft by a shade at glyph edges.
+- Multi-monitor behaviour is ported but has only been checked with one monitor here (see above).
+- Memory that glo55 allocates per toolbar, image and glyph is never freed (Qaldron has no free
+  yet). It is bounded by the theme, so it doesn't grow while running, but a reload allocates afresh.
+
+## Qaldron limits met along the way
+
+The port needed no compiler changes. These are the things it works around, in case they're worth
+fixing in Qaldron:
+
+- `use` takes only `./relative` paths, and main-program definitions need `var` and must come
+  before the `use` that needs them. A `c-library` can't be declared in the main program
+  ("'sys' isn't defined"), so all C declarations live in `x11.q`.
+- Destructuring a single name doesn't work; `*T` and `T` don't convert; block-type parameters can't
+  name a module's types; a top-level `name: [...]` is a block, not a list; a table received as a
+  parameter can't be passed on; recursive functions that return `var` fail to compile.
+- `$` always interpolates (`\$` to escape), escaped quotes don't parse inside `$( )`, `++` on a
+  path fails, the method name `length` can't be used, and integers past i32 need `i64`.
+- Module type field defaults are evaluated in the constructor's scope, so types with defaults that
+  call module functions get constructor functions; methods taking `list(*T)` can't be called from
+  outside their module (wrapped in top-level functions).
+- `memory/byte` assignment needs `u8 (...)`, and the compiler stops at the first error.
