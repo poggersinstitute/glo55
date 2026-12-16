@@ -172,7 +172,11 @@ var get-title: [w: u64.
   var old: x/read-raw-property (w, x/xa-wm-name)
   if (old/kind = utf8) [return sanitize-title (old/data)]
   if (old/kind = x/xa-string) [return latin1-to-utf8 (old/data)]
-  if (old/kind != u64 (0)) [return x/compound-to-utf8 (w, x/xa-wm-name, clean)]
+  if (old/kind != u64 (0)) [
+    var s: x/compound-to-utf8 (w, x/xa-wm-name, clean)
+    if (s != "") [return s]
+    info ("warning: window $(hex (w)): cannot convert WM_NAME of type $(number (old/kind)) (locale not set up for it?)")
+  ]
   ""
 ]
 
