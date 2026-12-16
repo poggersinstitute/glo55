@@ -60,8 +60,8 @@ var frame-hover-action: ""
 var frame-pressed-win: u64 (0)
 var frame-pressed-action: ""
 var cpu-percent: 0
-var cpu-prev-total: 0
-var cpu-prev-idle: 0
+var cpu-prev-total: i64 (0)
+var cpu-prev-idle: i64 (0)
 var cpu-last-sec: i64 (0)
 
 var key-of: [w: u64. "$(number (w))"]
@@ -1222,6 +1222,15 @@ var set-desktop-color: [.
 #
 
 var stat-buf: memory/allocate (512)
+# The whole number made of the digits at the start of t, as a 64-bit number.
+var whole-i64: [t: string.
+  var v: i64 (0), i: 0
+  while (i < t/length and t/byte-at (i) >= 48 and t/byte-at (i) <= 57) [
+    v: v * i64 (10) + i64 (t/byte-at (i) - 48)
+    i++
+  ]
+  v
+]
 var sample-cpu: [.
   var now: x/now-ms () / i64 (1000)
   if (now = cpu-last-sec) [return nil]
@@ -1239,18 +1248,18 @@ var sample-cpu: [.
   var parts: list (string) ()
   split (line/text (), " ")/each [s. if (s != "") [parts/push (s)]]
   if (parts/length < 5 or parts/0 != "cpu") [return nil]
-  # (in units of 1/100 s; fine for numbers as big as 2^31 / 100 seconds of
-  # CPU, about eight months of one core: the wrap is caught below)
-  var total: 0, idle: 0, k: 1
+  # (in units of 1/100 s, summed over every core since boot: past 2^31
+  # within weeks on a big machine, so kept as 64-bit numbers)
+  var total: i64 (0), idle: i64 (0), k: 1
   while (k < parts/length) [
-    var v: to-whole (parts/$(k))
+    var v: whole-i64 (parts/$(k))
     total: total + v
     if (k = 4 or k = 5) [idle: idle + v]
     k++
   ]
-  if (cpu-prev-total > 0 and total > cpu-prev-total) [
+  if (cpu-prev-total > i64 (0) and total > cpu-prev-total) [
     var dt: total - cpu-prev-total, di: idle - cpu-prev-idle
-    cpu-percent: clamp ((dt - di) * 100 / dt, 0, 100)
+    cpu-percent: clamp (number ((dt - di) * i64 (100) / dt), 0, 100)
   ]
   cpu-prev-total: total
   cpu-prev-idle: idle
