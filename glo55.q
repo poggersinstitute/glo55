@@ -1394,6 +1394,20 @@ var reload: [.
 # root, each marked with its monitor, workspace and slot, so the new run
 # puts them back.
 var restart: [.
+  # (the new process would refuse a config or theme that doesn't load and
+  # exit, leaving every window unmanaged: so it isn't started)
+  if (config-path != "") [
+    var c: cf/load-config (config-path)
+    if (cf/problem != "") [
+      info ("restart: $(cf/problem): not restarting")
+      return nil
+    ]
+    var t: th/load-theme (cf/theme-path-for (config-path, c/theme-path))
+    if (th/problem != "") [
+      info ("restart: $(th/problem): not restarting")
+      return nil
+    ]
+  ]
   var shown: list (string) (), k: 1
   while (k < /extern/argc ()) [
     shown/push (/extern/argv (k))
