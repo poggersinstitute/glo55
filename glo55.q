@@ -8,7 +8,7 @@
 # ~/.config/glo55/config.toml. GLO55_DEBUG=1 logs more.
 
 var (rect, insets, make-rect, uniform-insets, max-of, min-of, clamp, join, split, trim,
-  starts-with, contains, to-whole, index-of, slice, in-list, join-path, dir-of, sanitize-title, latin1-to-utf8): use ('./base')
+  starts-with, ends-with, contains, to-whole, index-of, slice, in-list, join-path, dir-of, sanitize-title, latin1-to-utf8): use ('./base')
 var x: use ('./x11')
 var p: use ('./paint')
 var th: use ('./theme')
@@ -1468,7 +1468,17 @@ var restart: [.
     i++
   ]
   x/poke-u64 (argv + n * 8, u64 (0))
-  x/libc/execvp ("/proc/self/exe", u64 (argv))
+  # (after an upgrade /proc/self/exe is the old, deleted binary: the new one
+  # at the same path is run instead)
+  var exe: x/executable (), deleted: " (deleted)", target: "/proc/self/exe"
+  if (ends-with (exe, deleted)) [
+    var fresh: slice (exe, 0, exe/length - deleted/length)
+    if (x/libc/access (fresh, 1) = 0) [
+      info ("restart: the running binary was replaced; running the new $(fresh)")
+      target: fresh
+    ]
+  ]
+  x/libc/execvp (target, u64 (argv))
   info ("restart: exec failed")
   x/libc/exit (1)
 ]
