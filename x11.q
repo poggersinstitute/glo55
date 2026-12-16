@@ -29,6 +29,7 @@ xlib: c-library ("X11") [
   events-queued: ("XEventsQueued", block [d: pointer, mode: number. number])
   check-mask-event: ("XCheckMaskEvent", block [d: pointer, mask: i64, ev: u64. number])
   set-error-handler: ("XSetErrorHandler", block [handler: block [d: pointer, e: pointer. number]. pointer])
+  get-error-text: ("XGetErrorText", block [d: pointer, code: number, buf: u64, n: number. number])
   intern-atom: ("XInternAtom", block [d: pointer, name: string, only-if-exists: number. u64])
   free: ("XFree", block [p: pointer. number])
   select-input: ("XSelectInput", block [d: pointer, w: u64, mask: i64. number])
@@ -260,6 +261,23 @@ dpi: [.
 var starting: true
 var exit-on-error: false
 var error-codes: list (number) ()
+var error-debug: libc/getenv ("GLO55_DEBUG") != ""
+var error-text: memory/allocate (128)
+# A resource id as 0x and lower-case hex digits.
+var hex-id: [v: u64.
+  var digits: "0123456789abcdef", out: bytes (), n: v, d: list (number) ()
+  if (n = u64 (0)) [return "0x0"]
+  while (n != u64 (0)) [
+    d/push (number (n & u64 (15)))
+    n: n >> u64 (4)
+  ]
+  var i: d/length - 1
+  while (i >= 0) [
+    out ++ digits/byte-at (d/$(i))
+    i: i - 1
+  ]
+  "0x" + out/text ()
+]
 var on-error: [d: pointer, e: pointer.
   var a: err-buf
   libc/copy-in (u64 (a), e, u64 (40))
@@ -267,9 +285,19 @@ var on-error: [d: pointer, e: pointer.
   if (starting) [
     /extern/warn ("glo55: another window manager is already running (X error $(code) on request $(request))")
     exit-on-error: true
-  ] else if (code != 3 and code != 8 and code != 9) [
-    # (3 BadWindow, 8 BadMatch and 9 BadDrawable are races with windows that went)
-    /extern/warn ("glo55: X error $(code) (request $(request), resource $(peek-u64 (a + 16)))")
+  ] else [
+    # (as the original: Xlib's name for the error, and the resource in hex;
+    # 3 BadWindow, 8 BadMatch and 9 BadDrawable are races with windows that
+    # went, so they show only with GLO55_DEBUG)
+    memory/zero (error-text, 128)
+    xlib/get-error-text (d, code, u64 (error-text), 127)
+    var msg: c-string (pointer (u64 (error-text)))
+    var where: "(request $(request), resource " + hex-id (peek-u64 (a + 16)) + ")"
+    if (code = 3 or code = 8 or code = 9) [
+      if (error-debug) [/extern/warn ("glo55: debug: ignored X error: $(msg) " + where)]
+    ] else [
+      /extern/warn ("glo55: X error: $(msg) " + where)
+    ]
   ]
   0
 ]
