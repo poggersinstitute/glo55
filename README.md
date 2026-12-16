@@ -2,8 +2,9 @@
 
 This is [glo55](https://github.com/poggersinstitute/glo55) (the V tiling window manager with
 pixel-exact themes, at its commit 245ce78) rewritten in Qaldron. This build is for Qaldron's `anox` branch at
-cc819d2 or later, which has counted buffers (`memory/buffer`) that the canvases, images and glyphs
-are kept in. It reads the same `config.toml`, loads the same themes, writes the same log
+13fcad6 or later, which has counted buffers (`memory/buffer`) that the canvases, images and glyphs
+are kept in, and keeps memory that libraries' own threads take under 4 GB (see "Out of memory
+(past 4 GB)" below). It reads the same `config.toml`, loads the same themes, writes the same log
 lines, and passes glo55's own test scripts, which are included here unchanged.
 
 Everything glo55's README lists under "What works" is ported: master/stack tiling, per-monitor
@@ -31,7 +32,7 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
 
 ## Building
 
-You need a Qaldron checkout of the `anox` branch at cc819d2 or later, clang, and the development
+You need a Qaldron checkout of the `anox` branch at 13fcad6 or later, clang, and the development
 libraries for X11, Xext, Xinerama, Xi,
 FreeType, fontconfig and gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev
 libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`).
@@ -65,7 +66,7 @@ for those on `PATH` (`harness/fakex.py`, Python and ctypes over libX11 and libXt
 from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python3. Logs go to
 `harness/results/`, and `harness/RESULTS.txt` has the last full run.
 
-### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox cc819d2)
+### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox 13fcad6)
 
 All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass in full:
 
@@ -85,6 +86,19 @@ All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass
   side on one Xvfb screen. They aren't in `--all`: Xvfb's own screens all sit at 0,0, so they need
   that RandR setup or Xephyr; run them by name with `XEPHYR=1` and `DISPLAY` set where Xephyr is
   installed.
+- **mono_text** 5, none failing: text with antialiasing off (one bit a pixel). Run it by name.
+
+### Out of memory (past 4 GB)
+
+Builds made with Qaldron before 13fcad6 could stop now and then, at start or on a reload, with
+`out of memory (past 4 GB)`, most often in themes that load images early (Crenelate Nocturne,
+Riso, Corpo). Compiled Qaldron code holds addresses in 32 bits, so its memory has to be under
+4 GB. When a library starts threads of its own (newer gdk-pixbuf image loaders do), the C library
+gave those threads memory above 4 GB, and memory one of them took and glo55 gave back came round
+as glo55's next, so a string copied from C could land there. Qaldron now keeps one memory pool
+for every thread, under 4 GB. A test that loads every image with such a helper thread stops the
+earlier build every time in those themes and never this one. When memory can't be had, the
+message now says how many bytes were asked for and what for.
 
 ## Differences from the V build
 
