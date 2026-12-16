@@ -8,8 +8,9 @@
 mod = "Mod4"
 # Path to the theme, relative to this file.
 theme = "themes/bluesteel/theme.toml"
-# Time zone for the toolbar clock ($time). Without it the system zone (or $TZ) is used.
-timezone = "America/Pacific"
+# Time zone for the toolbar clock ($time), a tz database name such as
+# "America/Los_Angeles". Without it the system zone (or $TZ) is used.
+# timezone = "America/Los_Angeles"
 # Clock format (V time format): "HH:mm" 24h, "h:mm a" 12h, "HH:mm:ss" ...
 time_format = "HH:mm"
 # time_format = "+%a %d %b %H:%M:%S"
