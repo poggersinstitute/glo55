@@ -578,11 +578,13 @@ face: type [
           var src: raw + yy * ap, xx: 0
           while (xx < bw) [
             # (1: one bit a pixel; 7: colour, premultiplied BGRA, so its
-            # alpha is the coverage; else 8-bit grey)
-            var v: number (memory/byte (src + xx))
+            # alpha is the coverage; else 8-bit grey. Each reads only its
+            # own bytes of the row: a one-bit row is an eighth as wide.)
+            var v: 0
             if (mode = 1) [
               v: if ((number (memory/byte (src + xx / 8)) & (128 >> (xx % 8))) != 0) [255] else [0]
             ] else if (mode = 7) [v: number (memory/byte (src + xx * 4 + 3))]
+            else [v: number (memory/byte (src + xx))]
             memory/byte (cov + yy * bw + xx): u8 (v)
             xx++
           ]
