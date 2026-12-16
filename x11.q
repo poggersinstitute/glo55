@@ -770,6 +770,34 @@ init-locale: [.
 var time-buf: memory/allocate (128)
 var path-buf: memory/allocate (4100)
 
+# A file's whole text, read with open and read so that a failure (a folder,
+# a file that goes away, a FIFO) comes back as ok false instead of ending
+# the program, as Qaldron's own read does.
+file-text: type [ok: false, text: ""]
+var read-buf: memory/allocate (65536)
+read-file: [path: string.
+  var fd: libc/open-file (path, 0)
+  if (fd < 0) [return file-text ()]
+  var out: bytes (), going: true, ok: true
+  while (going) [
+    var n: number (libc/read-into (fd, u64 (read-buf), u64 (65536)))
+    if (n < 0) [
+      ok: false
+      going: false
+    ] else if (n = 0) [
+      going: false
+    ] else [
+      var i: 0
+      while (i < n) [
+        out ++ memory/byte (read-buf + i)
+        i++
+      ]
+    ]
+  ]
+  libc/close-file (fd)
+  if (ok) [file-text (ok: true, text: out/text ())] else [file-text ()]
+]
+
 # The running program's own path ("" if it can't be read).
 executable: [.
   var n: number (libc/read-link ("/proc/self/exe", u64 (path-buf), u64 (4096)))

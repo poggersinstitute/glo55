@@ -210,7 +210,12 @@ load-config: [path: string.
     fail ("cannot read $(path)")
     return *config ()
   ]
-  var c: parse-config (/extern/read (path), dir-of (path), path)
+  var got: x/read-file (path)
+  if (not got/ok) [
+    fail ("cannot read $(path)")
+    return *config ()
+  ]
+  var c: parse-config (got/text, dir-of (path), path)
   if (problem != "" and not starts-with (problem, path)) [problem: "$(path): $(problem)"]
   c
 ]

@@ -741,7 +741,12 @@ load-root: [path: string.
       fail ("cannot read $(cur)")
       going: false
     ] else [
-      var root: toml-parse (/extern/read (cur), cur)
+      var got: x/read-file (cur)
+      if (not got/ok) [
+        fail ("cannot read $(cur)")
+        return toml-parse ("", path)
+      ]
+      var root: toml-parse (got/text, cur)
       if (toml-error () != "") [fail (toml-error ())]
       chain/push (root)
       var ext: root/get ("extends")
