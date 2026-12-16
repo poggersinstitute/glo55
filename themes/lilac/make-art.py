@@ -29,7 +29,7 @@ ROSE, ROSE_EDGE, ROSE_LIGHT, ROSE_DEEP = '#d08c99', '#c38a96', '#e2b0b9', '#a46e
 ROSE_UNF, ROSE_UNF_EDGE = '#cdabb1', '#bb9aa1'
 TEAL, TEAL_OL, DOC, DOC_OL = '#5e6b72', '#1c0f1a', '#998a96', '#685c66'
 MINT, GRIDL = '#92a8a9', '#b4bfc1'
-WALL, WALL_GRID = '#967dc3', '#a7a5ba'
+WALL, WALL_GRID = '#92a8a9', '#b4bfc1'
 YELLOW = '#e8c66a'
 BARS = {  # face, light bevel, dark bevel, deep (inset box), chip face, chip hover
     'carmine': dict(face='#9e2c40', light='#c0596a', dark='#6d1a2b', deep='#5a1323', chip='#a83347', hover='#b94558', down='#7f2032'),
@@ -87,30 +87,29 @@ def big(w, h, fill=(0, 0, 0, 0)): return Image.new('RGBA', (w * SS, h * SS), fil
 def down(im): return im.resize((im.width // SS, im.height // SS), Image.LANCZOS)
 def sbox(x0, y0, x1, y1): return [x0 * SS, y0 * SS, x1 * SS - 1, y1 * SS - 1]
 
-def doc_icon(d, ox, oy, n, st):
-    """The document glyph: a rounded lilac sheet with two slate-teal discs on
-    opposite corners (top-right, bottom-left) overlapping it."""
+def sheet(st, w, h, pad=2):
+    """The document mark: a plain portrait sheet (2:3) with a dark outline and
+    a thin 2px drop shadow down-right, on a transparent ground (it floats)."""
     f = st == 'focused'
-    m = n * 0.2; r = n * 0.14
-    d.rounded_rectangle(sbox(ox + m, oy + m, ox + n - m, oy + n - m), radius=int(n * 0.12 * SS), fill=col(DOC_OL if f else '#7a7079'))
-    w = max(1.4, n * 0.06)
-    d.rounded_rectangle(sbox(ox + m + w, oy + m + w, ox + n - m - w, oy + n - m - w), radius=int(n * 0.09 * SS), fill=col(DOC if f else '#aaa0a8'))
-    for cx, cy in ((ox + n - m, oy + m), (ox + m, oy + n - m)):
-        d.ellipse(sbox(cx - r - w, cy - r - w, cx + r + w, cy + r + w), fill=col(TEAL_OL if f else '#4a3f48'))
-        d.ellipse(sbox(cx - r, cy - r, cx + r, cy + r), fill=col(TEAL if f else '#7d878c'))
+    c = Px(w + pad + 2, h + pad + 2)
+    c.rect(pad + 2, pad + 2, pad + 2 + w, pad + 2 + h, SOFT if f else '#80737e')    # the shadow
+    c.rect(pad, pad, pad + w, pad + h, DOC_OL if f else '#7a7079')
+    c.rect(pad + 2, pad + 2, pad + w - 2, pad + h - 2, DOC if f else '#aaa0a8')
+    im = c.img(seed=21 if f else 22, amount=2.0)
+    a = np.array(im); a[..., 3] = np.where(c.a[..., 3] > 0, 255, 0); return Image.fromarray(a, 'RGBA')
 
 def icon_box(st):
-    """The square box at the left of the title row (ROW x ROW, plus its 2px
-    dark right edge): inset bevel, the document glyph."""
-    w, h = ROW + 2, ROW
-    c = Px(w, h); face, light, deep = FACE[st], LIGHT[st], DEEP[st]
-    c.rect(0, 0, w, h, face)
-    c.rect(0, 0, ROW, 1, deep); c.rect(0, 0, 1, h, deep)
-    c.rect(0, h - 1, ROW, h, light); c.rect(ROW - 1, 1, ROW, h, light)
-    c.rect(ROW, 0, w, h, INK[st])
-    im = c.img(seed=21 if st == 'focused' else 22)
-    lay = big(w, h); doc_icon(ImageDraw.Draw(lay), 1, 1, ROW - 2, st)
-    im.alpha_composite(down(lay)); return im
+    """The title row's mark: an 18x27 sheet, free of the frame, its top
+    breaking over the row's top line (placed at left 14, top 3)."""
+    return sheet(st, 18, 27)
+
+RULE_A, RULE_B = 2, 2
+def rule(st, which):
+    """The staggered double rule along the foot of the title row: line A in
+    the dark ink, line B under it in the softer plum. 8px wide, it tiles."""
+    c = Px(8, RULE_A if which == 'a' else RULE_B)
+    c.rect(0, 0, 8, c.h, INK[st] if which == 'a' else INNER[st])
+    return c.img(seed=25, amount=0.0)
 
 BS = 24
 def button(kind, st, mode):
@@ -132,28 +131,44 @@ def button(kind, st, mode):
     o = 1 if mode == 'pressed' else 0
     g = INK[st]
     if kind == 'collapse':          # a thick bar near the top
-        c.rect(7 + o, 6 + o, 17 + o, 10 + o, g)
+        c.rect(6 + o, 6 + o, 18 + o, 10 + o, g)
     elif kind == 'fullscreen':      # a little window: thick top edge
-        c.rect(6 + o, 6 + o, 18 + o, 17 + o, g); c.rect(8 + o, 9 + o, 16 + o, 15 + o, face)
+        c.rect(6 + o, 6 + o, 18 + o, 18 + o, g); c.rect(8 + o, 9 + o, 16 + o, 16 + o, face)
     im = c.img(seed={'collapse': 31, 'fullscreen': 32, 'close': 33}[kind] + (0 if f else 10), amount=2.4)
     if kind == 'close':             # a thin dark X, a plum halo under a near-black core
         lay = big(BS, BS); d = ImageDraw.Draw(lay)
-        for a, b in (((7, 7), (17, 17)), ((7, 17), (17, 7))):
+        for a, b in (((6.5, 6.5), (17.5, 17.5)), ((6.5, 17.5), (17.5, 6.5))):
             pts = [(a[0] + o) * SS, (a[1] + o) * SS, (b[0] + o) * SS, (b[1] + o) * SS]
-            d.line(pts, fill=col('#7f515b'), width=int(2.6 * SS))
-            d.line(pts, fill=col(g), width=int(1.7 * SS))
+            d.line(pts, fill=col('#7f515b'), width=int(3.0 * SS))
+            d.line(pts, fill=col(g), width=int(2.0 * SS))
         im.alpha_composite(down(lay))
     return im
 
 # ------------------------------------------------------------ the toolbar
 TBH = 36
 def strip(bar):
+    """The bar's middle (it tiles): a 2px plum outline top and bottom, a light
+    bevel under the top one and a dark bevel over the bottom one, as a
+    raised Win95 panel floating on the desktop."""
     b = BARS[bar]; c = Px(P, TBH)
     c.rect(0, 0, P, TBH, b['face'])
-    c.rect(0, 0, P, 2, b['light'])
-    c.rect(0, TBH - 5, P, TBH - 3, b['dark'])
-    c.rect(0, TBH - 3, P, TBH, PLUM)
+    c.rect(0, 2, P, 4, b['light'])
+    c.rect(0, TBH - 4, P, TBH - 2, b['dark'])
+    c.rect(0, 0, P, 2, PLUM); c.rect(0, TBH - 2, P, TBH, PLUM)
     return c.img(seed=41, amount=3.6)
+
+CAP = 4
+def cap(bar, side):
+    """The bar's closed ends: the plum outline down the side, with the light
+    bevel inside the left end and the dark one inside the right."""
+    b = BARS[bar]; c = Px(CAP, TBH)
+    c.rect(0, 0, CAP, TBH, PLUM)
+    if side == 'left':
+        c.rect(2, 2, CAP, TBH - 2, b['light']); c.rect(2, TBH - 4, CAP, TBH - 2, b['dark'])
+        c.rect(3, TBH - 4, CAP, TBH - 3, b['dark'])
+    else:
+        c.rect(0, 2, 2, TBH - 2, b['dark']); c.rect(0, 2, 1, 4, b['light'])
+    return c.img(seed=43 if side == 'left' else 44, amount=3.6)
 
 def chip(bar, mode, w=40, h=26):
     """A workspace button: raised, or pressed in (the current workspace)."""
@@ -173,16 +188,12 @@ def inset(bar, w=40, h=26):
     return c.img(seed=61, amount=0.0)
 
 def logo():
-    """The bar's mark: the document glyph in a raised lilac box."""
-    n = 26; c = Px(n, n); c.rect(0, 0, n, n, PLUM); c.rect(2, 2, n - 2, n - 2, FACE['focused'])
-    c.rect(2, 2, n - 2, 3, LIGHT['focused']); c.rect(2, 2, 3, n - 2, LIGHT['focused'])
-    c.rect(2, n - 3, n - 2, n - 2, DEEP['focused']); c.rect(n - 3, 2, n - 2, n - 2, DEEP['focused'])
-    im = c.img(seed=71); lay = big(n, n); doc_icon(ImageDraw.Draw(lay), 2, 2, n - 4, 'focused')
-    im.alpha_composite(down(lay)); return im
+    """The bar's mark: the same floating sheet, 16x24."""
+    return sheet('focused', 16, 24)
 
 # ------------------------------------------------------------ the wallpaper
 def wallpaper(cell=44, k=8):
-    """Lavender-violet with a greyish-lavender square grid (2px lines) and a
+    """Mint sea-green (the reference's pane colour) with a pale grey-green square grid (2px lines) and a
     soft grain; it tiles."""
     n = cell * k; a = np.zeros((n, n, 4)); a[..., :3] = rgb(WALL); a[..., 3] = 255
     ys, xs = np.mgrid[0:n, 0:n]
@@ -194,6 +205,7 @@ if __name__ == '__main__':
         os.makedirs(f'art/{st}', exist_ok=True)
         cut_frame(st)
         icon_box(st).save(f'art/{st}/icon.png')
+        rule(st, 'a').save(f'art/{st}/rule-a.png'); rule(st, 'b').save(f'art/{st}/rule-b.png')
         for k in ('collapse', 'fullscreen', 'close'):
             button(k, st, 'idle').save(f'art/{st}/btn-{k}.png')
             if st == 'focused':
@@ -202,6 +214,7 @@ if __name__ == '__main__':
     for bar in BARS:
         os.makedirs(f'art/{bar}', exist_ok=True)
         strip(bar).save(f'art/{bar}/strip.png')
+        cap(bar, 'left').save(f'art/{bar}/cap-left.png'); cap(bar, 'right').save(f'art/{bar}/cap-right.png')
         inset(bar).save(f'art/{bar}/clock.png')
         for m in ('idle', 'hover', 'active', 'pressed'):
             chip(bar, m).save(f'art/{bar}/ws-{m}.png')

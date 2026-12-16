@@ -1,7 +1,8 @@
 # glo55, ported to Qaldron
 
 This is [glo55](https://github.com/poggersinstitute/glo55) (the V tiling window manager with
-pixel-exact themes, at its commit 245ce78) rewritten in Qaldron. This build is for Qaldron's `anox` branch at
+pixel-exact themes, at its commit 245ce78, plus its two patches of 4 December 2026: floating
+toolbars and the new Lilac) rewritten in Qaldron. This build is for Qaldron's `anox` branch at
 13fcad6 or later, which has counted buffers (`memory/buffer`) that the canvases, images and glyphs
 are kept in, and keeps memory that libraries' own threads take under 4 GB (see "Out of memory
 (past 4 GB)" below). It reads the same `config.toml`, loads the same themes, writes the same log
@@ -9,7 +10,7 @@ lines, and passes glo55's own test scripts, which are included here unchanged.
 
 Everything glo55's README lists under "What works" is ported: master/stack tiling, per-monitor
 workspaces (Xinerama), themed toolbars (workspace buttons, title, clock, CPU meter, auto-hide,
-shaped toolbars, several per monitor), focus follows mouse, floating dialogs, every keybinding
+shaped toolbars, several per monitor, floating toolbars with `margin`), focus follows mouse, floating dialogs, every keybinding
 action, roll-up (collapse/restore), fullscreen (also `_NET_WM_STATE_FULLSCREEN` from clients),
 reload in place (a broken config or theme is refused and logged), restart with every window kept,
 shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, and the
@@ -27,7 +28,8 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
     base.q           rectangles, insets, string helpers
     prefix.q         written by build.sh: the install prefix
     build.sh, Makefile
-    config.toml, themes/, dist/glo55.desktop, test/    copied from glo55 unchanged (bar the .desktop comment)
+    config.toml, themes/, dist/glo55.desktop, test/    copied from glo55 unchanged (bar the .desktop comment;
+                     test/toolbar_margin_layout.* and test/margin/ are the port's own)
     harness/         runs glo55's tests against this build under Xvfb
 
 ## Building
@@ -68,17 +70,17 @@ from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python
 
 ### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox 13fcad6)
 
-All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass in full:
+All 19 themes pass except two checks in Paper, and 9 of the 10 feature tests pass in full:
 
 - **default** (functional) 74, **bluesteel** 15, **fossils** 35, **corpo** 39, **fresh-breath** 95
   (all four palettes), **geo55** 35, **pinkline** 37, **hyper-aero** 21, **red-velvet** 21,
   **cassette-deck** 21, **moss** 21, **sekai-pop** 21, **marigold** 21, **crenelate** 26,
-  **crenelate-nocturne** 28, **bareblood** 30, **riso** 30, **lilac** 29 checks, none failing.
+  **crenelate-nocturne** 28, **bareblood** 30, **riso** 30, **lilac** 42 checks, none failing.
 - **paper**: 19 pass, 2 fail. `test/paper.sh` still expects the 2px insets that the commit
   "Personal tweaks to the Paper theme" (26facb6) changed to 4px. With the theme from before that
   commit the script passes 21 of 21, so the test is behind the theme, not the port.
 - **session** (reload, broken reload, restart) 75, **floating** 46, **screen_margins** 8,
-  **shaped_toolbar** 10, **multiple_toolbars** 11, **frame_background** 24, **stress** 8,
+  **shaped_toolbar** 10, **multiple_toolbars** 11, **toolbar_margin** 19, **frame_background** 24, **stress** 8,
   **install** 55, none failing.
 - **unicode**: 12 pass, 3 fail. The three checks ask for Noto Sans and a Noto CJK font, which
   aren't installed on the machine the harness ran on.
@@ -87,6 +89,7 @@ All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass
   that RandR setup or Xephyr; run them by name with `XEPHYR=1` and `DISPLAY` set where Xephyr is
   installed.
 - **mono_text** 5, none failing: text with antialiasing off (one bit a pixel). Run it by name.
+- `test/toolbar_margin_layout.sh` (the floating toolbar layout and its theme setting, no X): ok.
 
 ### Out of memory (past 4 GB)
 
@@ -99,6 +102,17 @@ as glo55's next, so a string copied from C could land there. Qaldron now keeps o
 for every thread, under 4 GB. A test that loads every image with such a helper thread stopped the
 earlier build in 8 of 9 starts of those three themes, and this one in none of 25 starts of five themes. When memory can't be had, the
 message now says how many bytes were asked for and what for.
+
+### Floating toolbars
+
+`margin = N` on a `[[toolbars]]` entry floats the bar N pixels off the screen edge it sits on and
+in from both sides; `margin = "gap"` takes the first `[[windows]]` entry's `window_gap`, so the
+bar is spaced like the windows. It works as in glo55 (bottom bars float up, `width` and `align`
+place the bar inside the margins, auto-hide bars keep to their edge, fullscreen still covers the
+monitor, a margin of half the monitor or more is ignored). Lilac uses `margin = "gap"`.
+`test/toolbar_margin.sh` checks it on a real bar, and `test/toolbar_margin_layout.sh` (run by
+`make test`, no X needed) checks the layout and the theme setting against the same cases as
+glo55's own unit tests.
 
 ## Differences from the V build
 

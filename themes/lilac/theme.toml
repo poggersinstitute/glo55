@@ -3,12 +3,12 @@
 # outline, a raised lilac-grey frame band, a thin dark inner line round the
 # title row and the client (the classic double-line frame), square corners.
 # The title row is the frame's colour (no gradient) over a dark rule, with
-# an inset bevel; at its left a square icon box with a document glyph and
-# two slate-teal discs, the title in a plain bold grotesque, and square
+# an inset bevel; at its left a free-floating portrait
+# document sheet with a thin shadow, a staggered double rule under the title, the title in a plain bold grotesque, and square
 # bevelled buttons at the right: collapse (a thick bar at the top),
 # fullscreen (a little window) and close (dusty rose, a thin dark X,
 # rightmost). A carmine (or ocher) bevelled toolbar with mustard-yellow
-# lettering, on a lavender-violet grid; a soft print grain over it all.
+# lettering, on a mint-green grid; a soft print grain over it all.
 # All art is original, drawn by make-art.py; Arimo Bold (OFL). See README.md.
 
 background = "art/desktop.png"
@@ -17,7 +17,7 @@ font_files = ["fonts/Arimo-Bold.ttf"]
 [vars]
 # the toolbar's red: "carmine" (the default) or "ocher"
 toolbar       = "carmine"
-desktop_color = "#967dc3"
+desktop_color = "#92a8a9"
 font          = "Arimo:style=Bold"
 state         = "unfocused"
 title_color   = "#4e404b"
@@ -113,25 +113,48 @@ bottom = { edge = "bottom",offset = 0 }
 
 # ---- the title row: the icon box, the title, three bevelled buttons
 
-[windows.08_icon]
+# The staggered double rule along the foot of the title row: line A runs from
+# the sheet, just above the foot of the sheet, to just before the buttons;
+# line B sits under it, starting a few px right of the sheet. Both tile.
+[windows.08a_rule_a]
+type   = "image"
+path   = "art/$state/rule-a.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 34 }
+right  = { edge = "right", offset = -94 }
+top    = { edge = "top",   offset = 29 }
+bottom = { edge = "top",   offset = 31 }
+
+[windows.08b_rule_b]
+type   = "image"
+path   = "art/$state/rule-b.png"
+scale  = "tile"
+left   = { edge = "left",  offset = 38 }
+right  = { edge = "right", offset = -94 }
+top    = { edge = "top",   offset = 33 }
+bottom = { edge = "top",   offset = 35 }
+
+# The mark: a portrait sheet with a thin shadow, floating free of the frame,
+# its top breaking over the title row's top line. Drawn over the rules.
+[windows.08c_icon]
 type   = "image"
 path   = "art/$state/icon.png"
-left   = { edge = "left",  offset = 9 }
-right  = { edge = "left",  offset = 41 }
-top    = { edge = "top",   offset = 9 }
-bottom = { edge = "top",   offset = 39 }
+left   = { edge = "left",  offset = 14 }
+right  = { edge = "left",  offset = 36 }
+top    = { edge = "top",   offset = 3 }
+bottom = { edge = "top",   offset = 34 }
 
 [windows.09_title]
 type    = "text"
 content = "$title"
 font    = "$font"
-size    = 20
+size    = 18
 fore    = "$title_color"
 align   = "left"
-left    = { edge = "left",  offset = 49 }
+left    = { edge = "left",  offset = 46 }
 right   = { edge = "right", offset = -96 }
-top     = { edge = "top",   offset = 9 }
-bottom  = { edge = "top",   offset = 39 }
+top     = { edge = "top",   offset = 6 }
+bottom  = { edge = "top",   offset = 28 }
 
 # Square 24px buttons with a dark outline and a raised bevel (inverted when
 # pressed): collapse, fullscreen, close (rightmost). The whole square clicks.
@@ -226,26 +249,41 @@ top    = { edge = "top",   offset = 12 }
 bottom = { edge = "top",   offset = 36 }
 
 # ---------------------------------------------------------------- toolbar
-# A bevelled carmine bar along the top (or ocher, with toolbar = "ocher"
-# above) on a dark plum rule: the mark, raised workspace buttons (the
+# A bevelled carmine panel floating along the top (or ocher, with toolbar =
+# "ocher" above), outlined in plum on all four sides: the mark, raised workspace buttons (the
 # current one pressed in), the focused title, and the clock and date in a
 # sunken box, all lettered in mustard yellow.
 [[toolbars]]
 height   = 36
 position = "top"
+# float the bar off the top and the sides by the windows' own gap, so it is
+# spaced like the windows (it has its own outline and closed ends)
+margin   = "gap"
 
 [toolbars.00_strip]
 type  = "image"
 path  = "art/$toolbar/strip.png"
 scale = "tile"
 
+[toolbars.00z_cap_left]
+type  = "image"
+path  = "art/$toolbar/cap-left.png"
+left  = { edge = "left",  offset = 0 }
+right = { edge = "left",  offset = 4 }
+
+[toolbars.00z_cap_right]
+type  = "image"
+path  = "art/$toolbar/cap-right.png"
+left  = { edge = "right", offset = -4 }
+right = { edge = "right", offset = 0 }
+
 [toolbars.01_logo]
 type   = "image"
 path   = "art/logo.png"
-left   = { edge = "left",  offset = 6 }
-right  = { edge = "left",  offset = 32 }
+left   = { edge = "left",  offset = 9 }
+right  = { edge = "left",  offset = 29 }
 top    = { edge = "top",   offset = 4 }
-bottom = { edge = "top",   offset = 30 }
+bottom = { edge = "top",   offset = 32 }
 
 [toolbars.02_title]
 type    = "text"
@@ -264,8 +302,8 @@ type   = "image"
 path   = "art/$toolbar/clock.png"
 scale  = "slice"
 slice  = [6, 6, 6, 6]
-left   = { edge = "right", offset = -200 }
-right  = { edge = "right", offset = -6 }
+left   = { edge = "right", offset = -202 }
+right  = { edge = "right", offset = -8 }
 top    = { edge = "top",   offset = 4 }
 bottom = { edge = "top",   offset = 30 }
 
@@ -276,8 +314,8 @@ font    = "$font"
 size    = 16
 fore    = "$yellow"
 align   = "left"
-left    = { edge = "right", offset = -188 }
-right   = { edge = "right", offset = -116 }
+left    = { edge = "right", offset = -190 }
+right   = { edge = "right", offset = -118 }
 top     = { edge = "top",   offset = 4 }
 bottom  = { edge = "top",   offset = 30 }
 
@@ -288,8 +326,8 @@ font    = "$font"
 size    = 14
 fore    = "$yellow_pale"
 align   = "right"
-left    = { edge = "right", offset = -120 }
-right   = { edge = "right", offset = -16 }
+left    = { edge = "right", offset = -122 }
+right   = { edge = "right", offset = -18 }
 top     = { edge = "top",   offset = 4 }
 bottom  = { edge = "top",   offset = 30 }
 

@@ -1,4 +1,4 @@
-harness/run-themes.sh --all, Xvfb, Ubuntu 24.04, 2026-12-16 (Qaldron anox cc819d2 with counted buffers, glo55 245ce78, the review's fixes 0001-0021)
+harness/run-themes.sh --all, Xvfb, Ubuntu 24.04, 2026-12-16 (Qaldron anox 13fcad6, glo55 245ce78 with its floating toolbars and new Lilac patches)
 
 default              ok       74 passed, 0 failed
 bluesteel            ok       15 passed, 0 failed
@@ -20,12 +20,13 @@ crenelate            ok       26 passed, 0 failed
 crenelate-nocturne   ok       28 passed, 0 failed
 bareblood            ok       30 passed, 0 failed
 riso                 ok       30 passed, 0 failed
-lilac                ok       29 passed, 0 failed
+lilac                ok       42 passed, 0 failed
 session              ok       75 passed, 0 failed
 floating             ok       46 passed, 0 failed
 screen_margins       ok        8 passed, 0 failed
 shaped_toolbar       ok       10 passed, 0 failed
 multiple_toolbars    ok       11 passed, 0 failed
+toolbar_margin       ok       19 passed, 0 failed
 frame_background     ok       24 passed, 0 failed
 stress               ok        8 passed, 0 failed
 unicode              FAILED   12 passed, 3 failed
@@ -38,3 +39,8 @@ themes failing: 2
 two monitors (two RandR monitors side by side on one Xvfb screen, run by name):
 multimonitor         ok       30 passed, 0 failed
 workspace_buttons    ok       42 passed, 0 failed
+
+run by name:
+mono_text            ok        5 passed, 0 failed
+
+test/toolbar_margin_layout.sh (no X): ok
