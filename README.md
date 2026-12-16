@@ -93,11 +93,11 @@ All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass
 Builds made with Qaldron before 13fcad6 could stop now and then, at start or on a reload, with
 `out of memory (past 4 GB)`, most often in themes that load images early (Crenelate Nocturne,
 Riso, Corpo). Compiled Qaldron code holds addresses in 32 bits, so its memory has to be under
-4 GB. When a library starts threads of its own (newer gdk-pixbuf image loaders do), the C library
+4 GB. When a library starts threads of its own (newer gdk-pixbuf image loaders can), the C library
 gave those threads memory above 4 GB, and memory one of them took and glo55 gave back came round
 as glo55's next, so a string copied from C could land there. Qaldron now keeps one memory pool
-for every thread, under 4 GB. A test that loads every image with such a helper thread stops the
-earlier build every time in those themes and never this one. When memory can't be had, the
+for every thread, under 4 GB. A test that loads every image with such a helper thread stopped the
+earlier build in 8 of 9 starts of those three themes, and this one in none of 25 starts of five themes. When memory can't be had, the
 message now says how many bytes were asked for and what for.
 
 ## Differences from the V build
