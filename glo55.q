@@ -1779,3 +1779,5 @@ info ("loaded theme $(theme-path) ($(thm/windows/length) window, $(thm/toolbars/
 build ()
 run ()
 info ("bye")
+# (exits here, so the runtime doesn't print main's result after the log)
+x/libc/exit (0)
