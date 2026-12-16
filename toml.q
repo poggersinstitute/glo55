@@ -121,6 +121,8 @@ toml-reader: type [
   line: 1
 
   error: ""
+  # the [table] headers read so far (each path's keys, one per line)
+  headers: list (string) ()
 
   # The first error wins; reading stops (the rest of the text is skipped).
   fail: [msg: string.
@@ -244,6 +246,15 @@ toml-reader: type [
       add-utf8 (out, code)
     ]
     else [fail ("unknown escape in a string")]
+  ]
+  # whether s starts with p
+  same-start: [s: string, p: string.
+    var i: 0, same: s/length >= p/length
+    while (same and i < p/length) [
+      if (s/byte-at (i) != p/byte-at (i)) [same: false]
+      i++
+    ]
+    same
   ]
   # The number of 'q' quotes in a row from pos.
   quotes-at: [q: number.
@@ -514,6 +525,19 @@ toml-reader: type [
         if (arr/kind != 1) [fail ("'$(path/-1)' isn't an array of tables")]
         current: *toml (kind: 0)
         arr/items/push (current)
+        # (tables under this array belong to its new item: their headers
+        # may come again)
+        var prefix: "", pk: 0
+        while (pk < path/length) [
+          prefix: prefix + path/$(pk) + "\n"
+          pk++
+        ]
+        var hi: 0
+        while (hi < headers/length) [
+          var h: headers/$(hi)
+          if (h/length > prefix/length and same-start (h, prefix)) [headers/$(hi): ""]
+          hi++
+        ]
         end-line ()
       ] else if (peek () = 91) [
         pos++
@@ -521,6 +545,16 @@ toml-reader: type [
         skip-blank ()
         if (peek () != 93) [fail ("expected ] after a table's name")]
         pos++
+        # (a [table] may be opened once; a second header for it is an error)
+        var id: "", hk: 0
+        while (hk < path/length) [
+          id: id + path/$(hk) + "\n"
+          hk++
+        ]
+        var seen: false
+        headers/each [h. if (h = id) [seen: true]]
+        if (seen) [fail ("the table [" + path/-1 + "] is defined twice")]
+        headers/push (id)
         current: table-at (root, path, path/length)
         end-line ()
       ] else [
