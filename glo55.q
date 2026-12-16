@@ -1771,7 +1771,8 @@ if (not x/x-open ()) [
   x/libc/exit (1)
 ]
 if (not x/become-window-manager ()) [x/libc/exit (1)]
-config-path: cf/find-config (args)
+# (resolved, as the original does, so the log names the real file)
+config-path: x/real-path (cf/find-config (args))
 cfg: cf/load-config (config-path)
 if (cf/problem != "") [
   info ("config: $(cf/problem)")

@@ -104,6 +104,7 @@ libc: c-library ("c") [
   read-into: ("read", block [fd: number, buf: u64, n: u64. i64])
   close-file: ("close", block [fd: number. number])
   read-link: ("readlink", block [path: string, buf: u64, n: u64. i64])
+  real-path: ("realpath", block [path: string, out: u64. pointer])
   copy-in: ("memcpy", block [dst: u64, src: pointer, n: u64. u64])
   # (copies the C string at s: strstr finds "" at its start)
   string-at: ("strstr", block [s: pointer, empty: string. string])
@@ -824,6 +825,13 @@ read-file: [path: string.
   ]
   libc/close-file (fd)
   if (ok) [file-text (ok: true, text: out/text ())] else [file-text ()]
+]
+
+# A path with links, '.' and '..' resolved, as os.real_path gives it (the
+# path as given if it can't be resolved).
+real-path: [p: string.
+  var r: libc/real-path (p, u64 (path-buf))
+  if (is-null (r)) [p] else [c-string (r)]
 ]
 
 # The running program's own path ("" if it can't be read).
