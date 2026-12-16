@@ -304,8 +304,11 @@ var wanted-width: [sec: *th/section, titles: list (string).
     var wb: sec/buttons
     var region: wb/where/resolve (dummy)
     var total: 0, i: 0
+    # (measured with the bar's own variables, as it's drawn: with none, a
+    # font of "$font" is looked up by that name and the width is a guess)
+    var base: sec/resolve-vars (thm/vars, list (string) (), th/new-vars ())
     while (i < titles/length) [
-      total: total + button-width-for (wb, titles/$i, i + 1, th/button-states (false, false, false, false), th/new-vars ())
+      total: total + button-width-for (wb, titles/$i, i + 1, th/button-states (false, false, false, false), base)
       if (i < titles/length - 1) [total: total + wb/spacing]
       i++
     ]
