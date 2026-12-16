@@ -258,6 +258,84 @@ dpi: [.
   if (mm <= 0) [75.0] else [decimal (screen-height) * 25.4 / decimal (mm)]
 ]
 
+# The Xft settings in the root window's RESOURCE_MANAGER (xrdb, or a
+# desktop's settings daemon), as Xft reads them: dpi 0 and -1 elsewhere
+# mean "not set". hintstyle runs 0 (none) to 3 (full).
+xft-settings: type [dpi: 0.0, antialias: -1, hinting: -1, hintstyle: -1, autohint: -1]
+var resource-text: [.
+  var a: call-buf
+  memory/zero (a, 48)
+  # (up to 256 KB: a desktop's resources can run past one page)
+  if (xlib/get-window-property (dpy, root, atom ("RESOURCE_MANAGER"), i64 (0), i64 (65536), 0, u64 (0),
+      u64 (a), u64 (a + 8), u64 (a + 16), u64 (a + 24), u64 (a + 32)) != 0) [return ""]
+  var data: peek-pointer (a + 32)
+  if (is-null (data)) [return ""]
+  var format: memory/number (a + 8), n: memory/number (a + 16)
+  var out: ""
+  if (format = 8 and n > 0) [
+    var b: copied (data, n), bs: bytes (), i: 0
+    while (i < n) [
+      bs ++ memory/byte (b + i)
+      i++
+    ]
+    out: bs/text ()
+  ]
+  xlib/free (data)
+  out
+]
+# (Xft's booleans: true/false, yes/no, on/off, 1/0; -1 if neither)
+var resource-flag: [v: string.
+  var c: if (v/length > 0) [v/byte-at (0)] else [0]
+  if (c = 116 or c = 84 or c = 121 or c = 89 or c = 49) [return 1]
+  if (c = 102 or c = 70 or c = 110 or c = 78 or c = 48) [return 0]
+  if (v = "on" or v = "On") [return 1]
+  if (v = "off" or v = "Off") [return 0]
+  -1
+]
+# (a decimal written as digits, a point and digits; 0 if none)
+var resource-decimal: [v: string.
+  var whole: 0.0, frac: 0.0, scale: 1.0, i: 0, seen-point: false
+  while (i < v/length) [
+    var c: v/byte-at (i)
+    if (c = 46 and not seen-point) [seen-point: true]
+    else if (c >= 48 and c <= 57) [
+      if (seen-point) [
+        scale: scale / 10.0
+        frac: frac + decimal (c - 48) * scale
+      ] else [whole: whole * 10.0 + decimal (c - 48)]
+    ] else [i: v/length]
+    i++
+  ]
+  whole + frac
+]
+read-xft-settings: [.
+  var out: xft-settings ()
+  var text: resource-text (), start: 0, i: 0
+  while (i <= text/length) [
+    if (i = text/length or text/byte-at (i) = 10) [
+      var line: slice (text, start, i)
+      start: i + 1
+      var colon: 0
+      while (colon < line/length and line/byte-at (colon) != 58) [colon++]
+      if (colon < line/length) [
+        var name: slice (line, 0, colon), v: slice (line, colon + 1, line/length), k: 0
+        while (k < v/length and (v/byte-at (k) = 32 or v/byte-at (k) = 9)) [k++]
+        v: slice (v, k, v/length)
+        if (name = "Xft.dpi") [out/dpi: resource-decimal (v)]
+        else if (name = "Xft.antialias") [out/antialias: resource-flag (v)]
+        else if (name = "Xft.hinting") [out/hinting: resource-flag (v)]
+        else if (name = "Xft.autohint") [out/autohint: resource-flag (v)]
+        else if (name = "Xft.hintstyle") [
+          out/hintstyle: if (v = "hintnone" or v = "0") [0] else if (v = "hintslight" or v = "1") [1]
+            else if (v = "hintmedium" or v = "2") [2] else if (v = "hintfull" or v = "3") [3] else [-1]
+        ]
+      ]
+    ]
+    i++
+  ]
+  out
+]
+
 #
 # X errors
 #

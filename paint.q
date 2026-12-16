@@ -27,6 +27,7 @@ fc: c-library ("fontconfig") [
   get-bool: ("FcPatternGetBool", block [p: pointer, object: string, n: number, b: u64. number])
   get-double: ("FcPatternGetDouble", block [p: pointer, object: string, n: number, d: u64. number])
   add-bool: ("FcPatternAddBool", block [p: pointer, object: string, b: number. number])
+  add-integer: ("FcPatternAddInteger", block [p: pointer, object: string, i: number. number])
   add-charset: ("FcPatternAddCharSet", block [p: pointer, object: string, cs: pointer. number])
   charset-create: ("FcCharSetCreate", block [. pointer])
   charset-add: ("FcCharSetAddChar", block [cs: pointer, code: u32. number])
@@ -668,6 +669,7 @@ font: type [
     fc/add-bool (pat, "scalable", 1)
     if (not allow-color) [fc/add-bool (pat, "color", 0)]
     fc/config-substitute (u64 (0), pat, 0)
+    xft-substitute (pat)
     fc/default-substitute (pat)
     var a-mem: memory/buffer (8)
     var a: memory/address (a-mem)
@@ -744,6 +746,27 @@ font: type [
 
 var screen-dpi: 75.0
 set-dpi: [d: decimal. screen-dpi: d]
+
+# The Xft resources (Xft.antialias, Xft.hinting, Xft.hintstyle, Xft.autohint;
+# -1 for one that isn't set). As XftDefaultSubstitute, each goes into a
+# pattern after fontconfig's own rules, only where those didn't set it.
+var xft-antialias: -1
+var xft-hinting: -1
+var xft-hintstyle: -1
+var xft-autohint: -1
+set-xft: [antialias: number, hinting: number, hintstyle: number, autohint: number.
+  xft-antialias: antialias
+  xft-hinting: hinting
+  xft-hintstyle: hintstyle
+  xft-autohint: autohint
+]
+xft-substitute: [pat: pointer.
+  var a: font-out
+  if (xft-antialias >= 0 and fc/get-bool (pat, "antialias", 0, u64 (a)) != 0) [fc/add-bool (pat, "antialias", xft-antialias)]
+  if (xft-hinting >= 0 and fc/get-bool (pat, "hinting", 0, u64 (a)) != 0) [fc/add-bool (pat, "hinting", xft-hinting)]
+  if (xft-hintstyle >= 0 and fc/get-integer (pat, "hintstyle", 0, u64 (a)) != 0) [fc/add-integer (pat, "hintstyle", xft-hintstyle)]
+  if (xft-autohint >= 0 and fc/get-bool (pat, "autohint", 0, u64 (a)) != 0) [fc/add-bool (pat, "autohint", xft-autohint)]
+]
 # (a pattern with the screen's dpi, as Xft gives it, unless it names one)
 with-dpi: [spec: string. if (contains (spec, "dpi=")) [spec] else [spec + ":dpi=$(screen-dpi)"]]
 
@@ -754,6 +777,7 @@ match-spec: [spec: string.
   var pat: fc/name-parse (with-dpi (spec))
   if (x/is-null (pat)) [return *face ()]
   fc/config-substitute (u64 (0), pat, 0)
+  xft-substitute (pat)
   fc/default-substitute (pat)
   var a-mem: memory/buffer (8)
   var a: memory/address (a-mem)

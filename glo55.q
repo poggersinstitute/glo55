@@ -1813,7 +1813,12 @@ if (th/problem != "") [
   info ("theme: $(th/problem)")
   x/libc/exit (1)
 ]
-p/set-dpi (x/dpi ())
+# (as Xft: Xft.dpi when it's set, else the screen's own; and the other Xft
+# resources as defaults under fontconfig's rules)
+var xft: x/read-xft-settings ()
+p/set-dpi (if (xft/dpi > 0.0) [xft/dpi] else [x/dpi ()])
+p/set-xft (xft/antialias, xft/hinting, xft/hintstyle, xft/autohint)
+if (xft/dpi > 0.0) [info ("using Xft.dpi $(xft/dpi)")]
 load-theme-fonts ()
 open-theme-fonts ()
 info ("loaded theme $(theme-path) ($(thm/windows/length) window, $(thm/toolbars/length) toolbar styles)")
