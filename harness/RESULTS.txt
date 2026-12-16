@@ -1,4 +1,4 @@
-harness/run-themes.sh --all, Xvfb, Ubuntu 24.04, 2026-12-16 (Qaldron anox cc819d2 with counted buffers, glo55 245ce78)
+harness/run-themes.sh --all, Xvfb, Ubuntu 24.04, 2026-12-16 (Qaldron anox cc819d2 with counted buffers, glo55 245ce78, the review's fixes 0001-0021)
 
 default              ok       74 passed, 0 failed
 bluesteel            ok       15 passed, 0 failed
@@ -34,3 +34,7 @@ unicode              FAILED   12 passed, 3 failed
     FAIL: Vixar: CJK falls back to a CJK font
 install              ok       55 passed, 0 failed
 themes failing: 2
+
+two monitors (two RandR monitors side by side on one Xvfb screen, run by name):
+multimonitor         ok       30 passed, 0 failed
+workspace_buttons    ok       42 passed, 0 failed

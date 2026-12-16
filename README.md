@@ -81,17 +81,20 @@ All 19 themes pass except two checks in Paper, and 8 of the 9 feature tests pass
   **install** 55, none failing.
 - **unicode**: 12 pass, 3 fail. The three checks ask for Noto Sans and a Noto CJK font, which
   aren't installed on the machine the harness ran on.
-- **multimonitor** and **workspace_buttons** aren't in `--all`: they need two monitors side by
-  side, and Xvfb reports every screen at 0,0. glo55's scripts use Xephyr for these; run them by name
-  with `XEPHYR=1` and `DISPLAY` set where Xephyr is installed.
+- **multimonitor** 30 and **workspace_buttons** 42, none failing, with two RandR monitors side by
+  side on one Xvfb screen. They aren't in `--all`: Xvfb's own screens all sit at 0,0, so they need
+  that RandR setup or Xephyr; run them by name with `XEPHYR=1` and `DISPLAY` set where Xephyr is
+  installed.
 
 ## Differences from the V build
 
 - Text is drawn with FreeType and fontconfig directly instead of Xft. Fonts, fallback and
   positions match the tests, but antialiasing can differ from Xft by a shade at glyph edges.
-- Multi-monitor behaviour is ported but has only been checked with one monitor here (see above).
+- Colour emoji are drawn at the text's size but as a silhouette in the text colour, not in colour.
+- Multi-monitor behaviour has been checked with two RandR monitors on one Xvfb screen (see above),
+  not on real hardware.
 - Canvases, images and glyphs are counted buffers, given back when nothing holds them, so a
-  reload doesn't add up: with Hyper Aero, 200 reloads in a row level off at about 67 MB. (The
+  reload doesn't add up: with Hyper Aero, 200 reloads in a row level off at about 50 MB. (The
   build before buffers grew about 32 MB a reload.) A few fixed scratch areas that are made once
   are still plain `memory/allocate`.
 
