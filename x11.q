@@ -30,6 +30,7 @@ xlib: c-library ("X11") [
   check-mask-event: ("XCheckMaskEvent", block [d: pointer, mask: i64, ev: u64. number])
   set-error-handler: ("XSetErrorHandler", block [handler: block [d: pointer, e: pointer. number]. pointer])
   get-error-text: ("XGetErrorText", block [d: pointer, code: number, buf: u64, n: number. number])
+  refresh-keyboard-mapping: ("XRefreshKeyboardMapping", block [ev: u64. number])
   intern-atom: ("XInternAtom", block [d: pointer, name: string, only-if-exists: number. u64])
   free: ("XFree", block [p: pointer. number])
   select-input: ("XSelectInput", block [d: pointer, w: u64, mask: i64. number])
@@ -222,6 +223,7 @@ map-request: 20
 configure-request: 23
 property-notify: 28
 client-message: 33
+mapping-notify: 34
 generic-event: 35
 
 # modifiers
@@ -719,6 +721,9 @@ superseded: [a: number, b: number.
 
 # Reads the next event into 'event' (blocking), dropping motion the next
 # queued event makes needless.
+# After a MappingNotify: Xlib forgets its copy of the keyboard map, so key
+# names turn into the new codes.
+refresh-mapping: [. xlib/refresh-keyboard-mapping (u64 (event))]
 next-event: [.
   xlib/next-event (dpy, u64 (event))
   var more: true

@@ -1731,6 +1731,14 @@ var handle-event: [kind: number.
   ] else if (kind = x/client-message) [
     handle-client-message ()
     settle-pointer ()
+  ] else if (kind = x/mapping-notify) [
+    # (the keyboard layout or modifiers changed, e.g. setxkbmap: the keys
+    # are grabbed again by their new codes; request 2 is the pointer's map)
+    x/refresh-mapping ()
+    if (x/ev-int (40) != 2) [
+      info ("keyboard mapping changed: grabbing the keybindings again")
+      bind-keys ()
+    ]
   ]
 ]
 
