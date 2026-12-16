@@ -3,7 +3,7 @@
 # against the Qaldron build in build/glo55, each in a fresh headless Xvfb, with
 # the stand-in X tools in harness/bin. With no names it runs every theme;
 # --all adds glo55's feature tests that run on one screen (reload and
-# restart, floating windows, margins, shaped and multiple toolbars, frame
+# restart, floating windows, margins, shaped, multiple and floating toolbars, frame
 # backgrounds, stress, Unicode titles and fonts, make install). NAME may be a
 # theme or a feature test (test/NAME.sh).
 #
@@ -19,7 +19,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 ALL="default bluesteel fossils corpo fresh-breath geo55 pinkline hyper-aero red-velvet cassette-deck paper
      moss sekai-pop marigold crenelate crenelate-nocturne bareblood riso lilac"
-FEATURES="session floating screen_margins shaped_toolbar multiple_toolbars frame_background stress unicode install"
+FEATURES="session floating screen_margins shaped_toolbar multiple_toolbars toolbar_margin frame_background stress unicode install"
 if [ "$1" = --all ]; then THEMES="$ALL $FEATURES"; else THEMES=${*:-$ALL}; fi
 
 [ -x "$ROOT/build/glo55" ] || { echo "no build/glo55: run ./build.sh first"; exit 2; }

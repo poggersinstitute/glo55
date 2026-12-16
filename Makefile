@@ -58,6 +58,7 @@ uninstall:
 
 # the harness: glo55's own tests for every theme, under Xvfb
 test: build/glo55
+	test/toolbar_margin_layout.sh
 	harness/run-themes.sh
 
 .PHONY: install uninstall test FORCE

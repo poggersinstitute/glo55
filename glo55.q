@@ -341,7 +341,7 @@ var place-toolbar: [m: number, b: number.
   var sec: bar-theme (tb)
   var titles: list (string) ()
   mon/workspaces/each [ws. titles/push (ws/title)]
-  var nr: l/toolbar-resize-rect (mon/geometry, tb/r, wanted-width (sec, titles), sec/align)
+  var nr: l/toolbar-resize-rect (l/toolbar-side-area (mon/geometry, sec/margin), tb/r, wanted-width (sec, titles), sec/align)
   if (nr/same (tb/r)) [return nil]
   tb/r: nr
   debug ("$(bar-label (m, b)) rect: $(nr/x):$(nr/y):$(nr/width):$(nr/height)")
@@ -468,7 +468,7 @@ var sync-toolbars: [m: number.
   indices/each [ti.
     var sec: thm/toolbars/$(ti)
     widths/push (wanted-width (sec, titles))
-    specs/push (l/new-bar-spec (sec/height, sec/align, sec/position, sec/auto-hide, sec/hidden-height))
+    specs/push (l/new-bar-spec (sec/height, sec/align, sec/position, sec/auto-hide, sec/hidden-height, sec/margin))
   ]
   var placed: l/place-toolbars (mon/geometry, specs, widths)
   var b: 0

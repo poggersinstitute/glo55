@@ -1,0 +1,6 @@
+[[windows]]
+window_gap = 12
+
+[[toolbars]]
+height = 24
+margin = -3

@@ -407,21 +407,44 @@ toolbar-bar-rect: [geo: rect, height: number, width: number, align: string.
   make-rect (x, geo/y, w, h)
 ]
 
+# The margin a bar really gets on a monitor this wide: none when it would
+# leave no bar.
+toolbar-margin: [geo: rect, margin: number.
+  if (2 * margin >= geo/width) [0] else [margin]
+]
+
+# The strip a bar may span: the monitor, less the bar's margin on each side.
+toolbar-side-area: [geo: rect, margin: number.
+  var m: toolbar-margin (geo, margin)
+  make-rect (geo/x + m, geo/y, geo/width - 2 * m, geo/height)
+]
+
 # Rows of bars: each goes into the first free stretch of its row wide
 # enough for it, and a new row starts when none is. 'reserved' is the
 # total height of the rows.
+#
+# A bar with a margin m takes a box m wider on each side and m taller on
+# its screen edge side, and sits inside it: m off the edge and m in from the
+# box's sides. A full-width bar so floats m in from both sides of the
+# monitor; a narrower one keeps its width and its align places the box. An
+# auto-hide bar keeps to the edge (its hidden strip must stay where the
+# pointer finds it) and only takes the side insets.
 bar-rows: type [rects: list (rect) (), reserved: 0]
-layout-toolbars: [geo: rect, heights: list (number), aligns: list (string), widths: list (number).
+layout-toolbars: [geo: rect, heights: list (number), aligns: list (string), widths: list (number),
+    margins: list (number), auto-hides: list (flag).
   var out: bar-rows ()
   var gaps: list (rect) ()
   gaps/push (make-rect (geo/x, 0, geo/width, 0))
   var row-y: 0, row-h: 0, reserved: 0, i: 0
   while (i < heights/length) [
+    var m: toolbar-margin (geo, margins/$i)
+    var edge: if (auto-hides/$i) [0] else [m]
     var width: widths/$i
-    if (width = 0 or width > geo/width) [width: geo/width]
+    if (width = 0 or width > geo/width - 2 * m) [width: geo/width - 2 * m]
+    var box-width: width + 2 * m
     var at: -1, j: 0
     while (at < 0 and j < gaps/length) [
-      if (gaps/$j/width >= width) [at: j]
+      if (gaps/$j/width >= box-width) [at: j]
       j++
     ]
     if (at < 0) [
@@ -434,8 +457,9 @@ layout-toolbars: [geo: rect, heights: list (number), aligns: list (string), widt
     ]
     var gap: gaps/$(at)
     var slot: make-rect (gap/x, geo/y + row-y, gap/width, geo/height - row-y)
-    var r: toolbar-bar-rect (slot, heights/$i, width, aligns/$i)
-    out/rects/push (r)
+    var r: toolbar-bar-rect (slot, heights/$i + edge, box-width, aligns/$i)
+    var inner-h: if (r/height > edge) [r/height - edge] else [0]
+    out/rects/push (make-rect (r/x + m, r/y + edge, width, inner-h))
     var left-w: r/x - gap/x
     var right-x: r/x + r/width
     var right-w: gap/x + gap/width - right-x
@@ -456,7 +480,7 @@ layout-toolbars: [geo: rect, heights: list (number), aligns: list (string), widt
 ]
 
 # What a monitor's bars need to know of their theme entries.
-bar-spec: type [height: 24, align: "left", position: "top", auto-hide: false, hidden-height: 4]
+bar-spec: type [height: 24, align: "left", position: "top", auto-hide: false, hidden-height: 4, margin: 0]
 
 # A monitor's bars: top ones in rows down from the top edge, bottom ones in
 # rows up from the bottom (the first row lowest). An auto-hide bar reserves
@@ -472,6 +496,7 @@ place-toolbars: [geo: rect, bars: list (*bar-spec), widths: list (number).
   var top: 0, bottom: 0
   *["top", "bottom"]/each [edge.
     var idx: list (number) (), hs: list (number) (), als: list (string) (), ws: list (number) ()
+    var ms: list (number) (), ahs: list (flag) ()
     i: 0
     while (i < bars/length) [
       var b: bars/$i
@@ -480,11 +505,13 @@ place-toolbars: [geo: rect, bars: list (*bar-spec), widths: list (number).
         hs/push (if (b/auto-hide and b/hidden-height < b/height) [b/hidden-height] else [b/height])
         als/push (b/align)
         ws/push (widths/$i)
+        ms/push (b/margin)
+        ahs/push (b/auto-hide)
       ]
       i++
     ]
     if (idx/length > 0) [
-      var laid: layout-toolbars (geo, hs, als, ws)
+      var laid: layout-toolbars (geo, hs, als, ws, ms, ahs)
       if (edge = "top") [top: laid/reserved] else [bottom: laid/reserved]
       var j: 0
       while (j < idx/length) [
@@ -604,8 +631,8 @@ new-workspace: [title: string. *workspace (title: title)]
 new-monitor: [geo: rect. *monitor (geometry: geo, work-area: geo)]
 new-toolbar: [. *toolbar ()]
 new-bar-specs: [. list (*bar-spec) ()]
-new-bar-spec: [h: number, align: string, position: string, auto-hide: flag, hidden-height: number.
-  *bar-spec (height: h, align: align, position: position, auto-hide: auto-hide, hidden-height: hidden-height)
+new-bar-spec: [h: number, align: string, position: string, auto-hide: flag, hidden-height: number, margin: number.
+  *bar-spec (height: h, align: align, position: position, auto-hide: auto-hide, hidden-height: hidden-height, margin: margin)
 ]
 new-tiling: [ratio: decimal, gap: number, border: number, sides: insets, collapsed-height: number.
   *tiling (master-ratio: ratio, gap: gap, border: border, sides: sides, collapsed-height: collapsed-height)

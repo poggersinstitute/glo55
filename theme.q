@@ -538,6 +538,11 @@ section: type [
   auto-hide: false
   hidden-height: 4
   reveal-ms: 1500
+  # Toolbars only: float the bar this many pixels in from the screen edge it
+  # sits on and from both sides (see layout-toolbars). margin = "gap" in the
+  # theme takes the default [[windows]] entry's window_gap. 0 is flush.
+  margin: 0
+  margin-gap: false
   elements: list (*element) ()
   states: table (string, *var-set) ()
   buttons: *workspace-buttons ()
@@ -614,6 +619,17 @@ parse-section: [a: *toml.
     ] else if (k = "auto_hide") [sec/auto-hide: v/truth ()]
     else if (k = "hidden_height") [sec/hidden-height: v/whole ()]
     else if (k = "reveal_ms") [sec/reveal-ms: v/whole ()]
+    else if (k = "margin") [
+      if (v/kind = 2) [
+        var mt: v/text ()
+        if (mt != "gap") [fail ("toolbar margin must be a number of pixels or \"gap\" (got \"$(mt)\")")]
+        sec/margin-gap: true
+      ] else [
+        var mn: v/whole ()
+        if (mn < 0) [fail ("toolbar margin must not be negative (got $(mn))")]
+        sec/margin: mn
+      ]
+    ]
     else [warn ("unknown section setting \"$(k)\" ignored")]
     i++
   ]
@@ -833,6 +849,10 @@ load-theme: [path: string.
   ]
   if (th/windows/length = 0) [fail ("theme needs at least one [[windows]] entry (the first is the default)")]
   if (th/toolbars/length = 0) [th/toolbars/push (*section ())]
+  # margin = "gap": the default window entry's gap, so a floating bar is
+  # spaced like the windows.
+  var gap: if (th/windows/length > 0) [th/windows/0/window-gap] else [0]
+  th/toolbars/each [t. if (t/margin-gap) [t/margin: gap]]
   if (problem != "") [problem: "$(path): $(problem)"]
   th
 ]
