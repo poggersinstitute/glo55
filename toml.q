@@ -213,28 +213,89 @@ toml-reader: type [
       ] else if (c = 10) [
         fail ("a string isn't closed")
       ] else if (c = 92) [
-        pos++
-        var e: peek ()
-        pos++
-        if (e = 110) [out ++ 10]
-        else if (e = 116) [out ++ 9]
-        else if (e = 114) [out ++ 13]
-        else if (e = 34) [out ++ 34]
-        else if (e = 92) [out ++ 92]
-        else if (e = 117 or e = 85) [
-          var digits: if (e = 117) [4] else [8]
-          var code: 0, k: 0
-          while (k < digits) [
-            code: code * 16 + hex-digit (peek ())
-            pos++
-            k++
-          ]
-          add-utf8 (out, code)
-        ]
-        else [fail ("unknown escape in a string")]
+        escape (out)
       ] else [
         out ++ c
         pos++
+      ]
+    ]
+    out/text ()
+  ]
+  # the escape at pos (a backslash and what follows), added to 'out'
+  escape: [out: bytes.
+    pos++
+    var e: peek ()
+    pos++
+    if (e = 110) [out ++ 10]
+    else if (e = 116) [out ++ 9]
+    else if (e = 114) [out ++ 13]
+    else if (e = 98) [out ++ 8]
+    else if (e = 102) [out ++ 12]
+    else if (e = 34) [out ++ 34]
+    else if (e = 92) [out ++ 92]
+    else if (e = 117 or e = 85) [
+      var digits: if (e = 117) [4] else [8]
+      var code: 0, k: 0
+      while (k < digits) [
+        code: code * 16 + hex-digit (peek ())
+        pos++
+        k++
+      ]
+      add-utf8 (out, code)
+    ]
+    else [fail ("unknown escape in a string")]
+  ]
+  # The number of 'q' quotes in a row from pos.
+  quotes-at: [q: number.
+    var n: 0
+    while (peek-at (n) = q) [n++]
+    n
+  ]
+  # """ or ''': a string over several lines. A new line right after the
+  # opening quotes is dropped; up to two quotes may come just before the
+  # closing three; a basic one takes escapes, and a backslash at the end of
+  # a line drops that line break and the blanks that follow.
+  multi-line-string: [q: number.
+    pos: pos + 3
+    if (peek () = 13 and peek-at (1) = 10) [pos++]
+    if (peek () = 10) [advance ()]
+    var out: bytes (), going: true
+    while (going and error = "") [
+      if (at-end ()) [
+        fail ("a string isn't closed")
+      ] else [
+        var c: peek ()
+        if (c = q and quotes-at (q) >= 3) [
+          var n: quotes-at (q)
+          if (n > 5) [fail ("too many quotes at the end of a string")]
+          var extra: n - 3
+          while (extra > 0) [
+            out ++ q
+            extra--
+          ]
+          pos: pos + n
+          going: false
+        ] else if (c = 92 and q = 34) [
+          var k: 1
+          while (peek-at (k) = 32 or peek-at (k) = 9) [k++]
+          if (peek-at (k) = 13) [k++]
+          if (peek-at (k) = 10) [
+            pos: pos + k
+            var more: true
+            while (more) [
+              var d: peek ()
+              if (d = 10) [advance ()] else if (d = 32 or d = 9 or d = 13) [pos++] else [more: false]
+            ]
+          ] else [
+            escape (out)
+          ]
+        ] else if (c = 10) [
+          out ++ c
+          advance ()
+        ] else [
+          out ++ c
+          pos++
+        ]
       ]
     ]
     out/text ()
@@ -263,6 +324,7 @@ toml-reader: type [
   value: [.
     skip-blank ()
     var c: peek ()
+    if ((c = 34 or c = 39) and quotes-at (c) >= 3) [return *toml (kind: 2, str: multi-line-string (c))]
     if (c = 34) [return *toml (kind: 2, str: basic-string ())]
     if (c = 39) [return *toml (kind: 2, str: literal-string ())]
     if (c = 91) [return array ()]
@@ -288,6 +350,8 @@ toml-reader: type [
   number-value: [.
     var out: bytes (), is-decimal: false
     var c: peek ()
+    var radix-mark: peek-at (1)
+    if (c = 48 and (radix-mark = 120 or radix-mark = 111 or radix-mark = 98)) [return radix-number (radix-mark)]
     while ((c >= 48 and c <= 57) or c = 45 or c = 43 or c = 46 or c = 95 or c = 101 or c = 69) [
       if (c = 46 or c = 101 or c = 69) [is-decimal: true]
       if (c != 95 and c != 43) [out ++ c]
@@ -298,6 +362,28 @@ toml-reader: type [
     var t: out/text ()
     if (is-decimal) [*toml (kind: 4, dec: text-decimal (t))]
     else [*toml (kind: 3, int: text-whole (t))]
+  ]
+  # 0x.., 0o.. or 0b..: a whole number in base 16, 8 or 2 (underscores
+  # between digits)
+  radix-number: [mark: number.
+    var base: if (mark = 120) [16] else if (mark = 111) [8] else [2]
+    pos: pos + 2
+    var v: 0, digits: 0, going: true
+    while (going) [
+      var c: peek ()
+      var d: -1
+      if (c >= 48 and c <= 57) [d: c - 48]
+      else if (c >= 97 and c <= 102) [d: c - 87]
+      else if (c >= 65 and c <= 70) [d: c - 55]
+      if (c = 95 and digits > 0) [pos++]
+      else if (d >= 0 and d < base) [
+        v: v * base + d
+        digits++
+        pos++
+      ] else [going: false]
+    ]
+    if (digits = 0) [fail ("expected digits after 0x, 0o or 0b")]
+    *toml (kind: 3, int: v)
   ]
   # (a decimal from its digits: sign, whole part, fraction, exponent)
   text-decimal: [t: string.
@@ -399,6 +485,12 @@ toml-reader: type [
   ]
   put-path: [at: *toml, path: list (string), v: *toml.
     var t: table-at (at, path, path/length - 1)
+    # (TOML allows a key once in a table: a second one is an error, not a
+    # quiet replacement that drops the first)
+    if (not t/get (path/-1)/missing ()) [
+      fail ("'$(path/-1)' is defined twice")
+      return nil
+    ]
     t/put (path/-1, v)
   ]
 
@@ -452,6 +544,8 @@ var last-error: ""
 # result is what was read before it, and toml-error () says what and where.
 toml-parse: [src: string, name: string.
   var p: *toml-reader (src: src, name: name)
+  # (a UTF-8 byte-order mark at the start is skipped)
+  if (src/byte-at (0) = 239 and src/byte-at (1) = 187 and src/byte-at (2) = 191) [p/pos: 3]
   var out: p/document ()
   last-error: p/error
   out
