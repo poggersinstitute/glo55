@@ -20,6 +20,7 @@ xlib: c-library ("X11") [
   display-height-mm: ("XDisplayHeightMM", block [d: pointer, screen: number. number])
   default-depth: ("XDefaultDepth", block [d: pointer, screen: number. number])
   default-visual: ("XDefaultVisual", block [d: pointer, screen: number. pointer])
+  match-visual-info: ("XMatchVisualInfo", block [d: pointer, screen: number, depth: number, class: number, info: u64. number])
   connection-number: ("XConnectionNumber", block [d: pointer. number])
   sync: ("XSync", block [d: pointer, discard: number. number])
   flush: ("XFlush", block [d: pointer. number])
@@ -656,6 +657,25 @@ set-root-background-pixmap: [pm: u64.
 
 create-pixmap: [w: number, h: number. xlib/create-pixmap (dpy, root, u32 (max1 (w)), u32 (max1 (h)), u32 (depth ()))]
 free-pixmap: [p: u64. xlib/free-pixmap (dpy, p)]
+
+# Why glo55 can't draw on this display ("" if it can): every picture is put
+# as 32-bit 0x00RRGGBB pixels, so the default visual has to be TrueColor
+# with those masks, as on any 24 or 32-bit desktop. (The original refuses a
+# display that isn't TrueColor in the same way.) XVisualInfo: depth 20,
+# class 24, red, green and blue masks at 32, 40 and 48.
+pixel-format-problem: [.
+  var d: depth ()
+  var vi: call-buf
+  memory/zero (vi, 64)
+  if (xlib/match-visual-info (dpy, screen, d, 4, u64 (vi)) = 0) [
+    return "the default X visual is not TrueColor (depth $(d)); glo55 needs a 24/32 bit TrueColor display"
+  ]
+  var r: peek-u64 (vi + 32), g: peek-u64 (vi + 40), b: peek-u64 (vi + 48)
+  if (r != u64 (0xFF0000) or g != u64 (0xFF00) or b != u64 (0xFF) or (d != 24 and d != 32)) [
+    return "the default X visual (depth $(d)) doesn't pack pixels as 0x00RRGGBB; glo55 needs a 24/32 bit TrueColor display"
+  ]
+  ""
+]
 
 # Puts w x h pixels from raw memory (0x00RRGGBB, 4 bytes each, rows w*4
 # apart) onto a window or pixmap at (x, y). XImage: width 0, height 4,

@@ -1792,6 +1792,11 @@ if (not x/x-open ()) [
   info ("cannot open the display (is DISPLAY set?)")
   x/libc/exit (1)
 ]
+var pixel-problem: x/pixel-format-problem ()
+if (pixel-problem != "") [
+  info (pixel-problem)
+  x/libc/exit (1)
+]
 if (not x/become-window-manager ()) [x/libc/exit (1)]
 # (resolved, as the original does, so the log names the real file)
 config-path: x/real-path (cf/find-config (args))
