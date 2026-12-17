@@ -150,7 +150,9 @@ Xvfb's output between 1600x600 and 800x600 with xrandr, adding and dropping a se
 
 - Text is drawn with FreeType and fontconfig directly instead of Xft. Fonts, fallback and
   positions match the tests, but antialiasing can differ from Xft by a shade at glyph edges.
-- Colour emoji are drawn at the text's size but as a silhouette in the text colour, not in colour.
+- Colour emoji (FreeType's BGRA bitmap strikes, such as Noto Color Emoji) are drawn in their own
+  colours, averaged down from the strike to the text's size; a text outline draws them as a
+  silhouette in the outline colour.
 - Multi-monitor behaviour has been checked with two RandR monitors on one Xvfb screen (see above),
   not on real hardware.
 - Canvases, images and glyphs are counted buffers, given back when nothing holds them, so a
