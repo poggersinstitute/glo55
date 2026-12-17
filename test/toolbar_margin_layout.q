@@ -129,3 +129,5 @@ refused ("wide", "toolbar margin must be a number of pixels or \"gap\" (got \"wi
 
 if (failures > 0) [/extern/fail ("$(failures) failed")]
 /extern/puts ("ok")
+# (exit here, so the stub does not print the program's result after "ok")
+x/libc/exit (0)

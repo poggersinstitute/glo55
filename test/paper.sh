@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Paper theme test: monochrome e-ink typography: ink title bars on the focused window, paper ones elsewhere, glyph buttons that invert, workspace numerals.
 # Checks the theme, its bundled font and art load, the frame geometry
-# (insets L2 T24 R2 B2, gap 8, 24px top toolbar), focused vs unfocused
+# (insets L4 T24 R4 B4, gap 8, 24px top toolbar), focused vs unfocused
 # title bars, the toolbar (workspace buttons, clock), the title-bar buttons
 # (collapse, fullscreen, close - close rightmost) and takes screenshots.
 cd "$(dirname "$0")"; source ./lib.sh
@@ -34,16 +34,16 @@ check "no unknown theme keys" test -z "$(grep -E 'unknown (property|section sett
 check "one 24px toolbar" grep -q "toolbar(s), \\[24\\]px" "$LOG"
 eq "the bar's rect" "0:0:1024:24" "$(grep 'monitor 0 toolbar rect:' "$LOG" | tail -1 | sed 's/.*rect: //')"
 
-echo "== geometry: insets L2 T24 R2 B2, gap 8"
+echo "== geometry: insets L4 T24 R4 B4, gap 8"
 launch_term termA; await_win termA
-eq "single window client" "10 56 1004 702" "$(geo termA)"
+eq "single window client" "12 56 1000 700" "$(geo termA)"
 eq "its frame is the cell" "8 32 1008 728" "$(fgeo termA)"
 xeyes -geometry 100x100+5+5 & await_win xeyes
 xclock -geometry 100x100+5+5 & await_win xclock
 launch_term termB; await_win termB; sleep 0.6
 read -r fx fy fw fh <<<"$(fgeo termB)"
 read -r mx my mw mh <<<"$(geo termB)"
-eq "frame = client + insets" "$((mx - 2)) $((my - 24)) $((mw + 4)) $((mh + 26))" "$fx $fy $fw $fh"
+eq "frame = client + insets" "$((mx - 4)) $((my - 24)) $((mw + 8)) $((mh + 28))" "$fx $fy $fw $fh"
 check "focused window is termB (the new one)" test "$(focused)" = termB
 
 echo "== focused vs unfocused title bars"

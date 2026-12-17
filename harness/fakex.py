@@ -11,7 +11,8 @@ One file, many names: the command it acts as is the name it was run by
   xwininfo  -root, -id, -tree, -children
   xprop     -id W PROPERTY (atom lists only)
   wmctrl    -i -r W -b add|remove|toggle,fullscreen
-  xdpyinfo  (prints the screen size)
+  xdpyinfo  (prints the screen size; fails while harness/xvfb-randr.sh is still
+            setting up a two-monitor server)
   xterm, xclock, xeyes
             a plain window with the client's title and class, filled with its
             background colour; it leaves when the window manager asks it to
@@ -463,6 +464,9 @@ def wmctrl(args):
 
 
 def xdpyinfo(args):
+    # harness/xvfb-randr.sh is still defining a two-monitor server's monitors
+    if os.path.exists("/tmp/glo55-randr-pending-" + os.environ.get("DISPLAY", "").lstrip(":").split(".")[0]):
+        sys.exit("xdpyinfo: the server's monitors are not ready yet")
     connect()
     s = X.XDefaultScreen(dpy)
     print("name of display:    %s" % os.environ.get("DISPLAY", ""))
