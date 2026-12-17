@@ -76,6 +76,18 @@ the two-monitor tests: `harness/bin/Xvfb` turns a two-screen Xvfb into one wide 
 RandR monitors side by side, since Xvfb's own screens all sit at 0,0). Logs go to
 `harness/results/`, and `harness/RESULTS.txt` has the last full run.
 
+`make unit` (`test/unit.sh`) builds and runs the unit tests in `test/unit/*.q` with the
+native Qaldron compiler, plus `test/toolbar_margin_layout.q`, with no X server; `make test`
+runs it first. They are ported from glo55's V unit tests (10 files, 157 tests: layout,
+workspaces and toolbars, themes, drawing, workspace buttons, config, paths, CPU sampling,
+text and X events), each check named after the V test it comes from. 153 of the 157 are
+ported, as 2157 checks (a V test usually asserts several things). Not ported:
+`client_message_is_decoded_from_the_lp64_layout` and `xinput_raw_motion_becomes_pointer_moved`,
+which read X event structs that the port only reads from x11's private event buffer, and
+`group_runs_merges_neighbours_with_the_same_font` and `group_runs_of_nothing_is_nothing`,
+since the port picks a font per rune instead of building runs (the whole-codepoint and
+neutral-rune rules those tests rely on are checked).
+
 ### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox 13fcad6)
 
 All 19 themes pass except two checks in Paper, and 9 of the 10 feature tests pass in full:

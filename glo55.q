@@ -8,7 +8,7 @@
 # ~/.config/glo55/config.toml. GLO55_DEBUG=1 logs more.
 
 var (rect, insets, make-rect, uniform-insets, max-of, min-of, clamp, join, split, trim,
-  starts-with, ends-with, contains, to-whole, index-of, slice, in-list, join-path, dir-of, sanitize-title, latin1-to-utf8): use ('./base')
+  starts-with, ends-with, contains, to-whole, index-of, slice, in-list, join-path, dir-of, sanitize-title, latin1-to-utf8, parse-cpu-line): use ('./base')
 var x: use ('./x11')
 var p: use ('./paint')
 var th: use ('./theme')
@@ -1240,15 +1240,6 @@ var set-desktop-color: [.
 #
 
 var stat-buf: memory/allocate (512)
-# The whole number made of the digits at the start of t, as a 64-bit number.
-var whole-i64: [t: string.
-  var v: i64 (0), i: 0
-  while (i < t/length and t/byte-at (i) >= 48 and t/byte-at (i) <= 57) [
-    v: v * i64 (10) + i64 (t/byte-at (i) - 48)
-    i++
-  ]
-  v
-]
 var sample-cpu: [.
   var now: x/now-ms () / i64 (1000)
   if (now = cpu-last-sec) [return nil]
@@ -1263,18 +1254,9 @@ var sample-cpu: [.
     line ++ memory/byte (stat-buf + i)
     i++
   ]
-  var parts: list (string) ()
-  split (line/text (), " ")/each [s. if (s != "") [parts/push (s)]]
-  if (parts/length < 5 or parts/0 != "cpu") [return nil]
-  # (in units of 1/100 s, summed over every core since boot: past 2^31
-  # within weeks on a big machine, so kept as 64-bit numbers)
-  var total: i64 (0), idle: i64 (0), k: 1
-  while (k < parts/length) [
-    var v: whole-i64 (parts/$(k))
-    total: total + v
-    if (k = 4 or k = 5) [idle: idle + v]
-    k++
-  ]
+  var times: parse-cpu-line (line/text ())
+  if (not times/ok) [return nil]
+  var total: times/total, idle: times/idle
   if (cpu-prev-total > i64 (0) and total > cpu-prev-total) [
     var dt: total - cpu-prev-total, di: idle - cpu-prev-idle
     cpu-percent: clamp (number ((dt - di) * i64 (100) / dt), 0, 100)

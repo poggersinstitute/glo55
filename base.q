@@ -328,3 +328,32 @@ dir-of: [path: string.
   ]
   if (at < 0) ["."] else if (at = 0) ["/"] else [slice (path, 0, at)]
 ]
+
+# The whole number made of the digits at the start of 't', as a 64-bit
+# number (0 if none).
+whole-i64: [t: string.
+  var v: i64 (0), i: 0
+  while (i < t/length and t/byte-at (i) >= 48 and t/byte-at (i) <= 57) [
+    v: v * i64 (10) + i64 (t/byte-at (i) - 48)
+    i++
+  ]
+  v
+]
+
+# The aggregate "cpu" line of /proc/stat: its total and idle (idle +
+# iowait) times. ok is false for a line that isn't one. Junk in a field
+# reads as 0. (Times are in 1/100 s, summed over every core since boot:
+# past 2^31 within weeks on a big machine, so 64-bit numbers.)
+cpu-times: type [ok: false, total: i64 (0), idle: i64 (0)]
+parse-cpu-line: [line: string.
+  var parts: list (string) ()
+  split (line, " ")/each [s. if (s != "") [parts/push (s)]]
+  if (parts/length < 5 or parts/0 != "cpu") [return cpu-times ()]
+  var total: i64 (0), idle: i64 (0), k: 1
+  while (k < parts/length) [
+    total: total + whole-i64 (parts/$k)
+    if (k = 4 or k = 5) [idle: idle + whole-i64 (parts/$k)]
+    k++
+  ]
+  cpu-times (ok: true, total: total, idle: idle)
+]
