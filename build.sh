@@ -53,9 +53,9 @@ if [ -z "${CC:-}" ]; then
 fi
 # the libraries, by pkg-config where it knows them all (Debian/Ubuntu and Arch
 # keep them in different directories), else by their usual names
-PKGS="x11 xext xinerama xi freetype2 fontconfig gdk-pixbuf-2.0"
+PKGS="x11 xext xinerama xi xrandr freetype2 fontconfig gdk-pixbuf-2.0"
 LIBS=$(pkg-config --libs $PKGS 2>/dev/null) ||
-  LIBS="-lX11 -lXext -lXinerama -lXi -lfreetype -lfontconfig -lgdk_pixbuf-2.0 -lgobject-2.0 -lglib-2.0"
+  LIBS="-lX11 -lXext -lXinerama -lXi -lXrandr -lfreetype -lfontconfig -lgdk_pixbuf-2.0 -lgobject-2.0 -lglib-2.0"
 
 # link OBJECT BINARY: link a compiled program with Qaldron's C stub and the libraries
 link() {
