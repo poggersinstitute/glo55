@@ -7,20 +7,27 @@
 # backgrounds, stress, Unicode titles and fonts, make install). NAME may be a
 # theme or a feature test (test/NAME.sh).
 #
-# Left out of --all: multimonitor.sh and workspace_buttons.sh need two
-# monitors side by side, which only Xephyr gives (Xvfb puts every screen at
-# 0,0); run them by name where Xephyr is installed and DISPLAY is set.
+# --all also runs multimonitor.sh and workspace_buttons.sh, which need two
+# monitors side by side: Xvfb puts every screen of its own at 0,0, so
+# harness/bin/Xvfb (xvfb-randr.sh) gives them one wide screen split into two
+# RandR monitors instead. That needs xrandr; without it they are left out.
+# mono_text.sh (text with antialiasing off) runs in --all too.
 # Logs go to harness/results/THEME.log; a summary is printed at the end and
 # kept in harness/results/summary.txt.
 #
-# Needs: Xvfb, ImageMagick (import, convert, compare), python3, bash, awk, and
-# a build from ./build.sh.
+# Needs: Xvfb, ImageMagick (import, convert, compare), python3, bash, awk,
+# xrandr for the two-monitor tests, and a build from ./build.sh.
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 ALL="default bluesteel fossils corpo fresh-breath geo55 pinkline hyper-aero red-velvet cassette-deck paper
      moss sekai-pop marigold crenelate crenelate-nocturne bareblood riso lilac"
 FEATURES="session floating screen_margins shaped_toolbar multiple_toolbars toolbar_margin frame_background stress unicode install"
-if [ "$1" = --all ]; then THEMES="$ALL $FEATURES"; else THEMES=${*:-$ALL}; fi
+MONITORS="multimonitor workspace_buttons"
+if [ "$1" = --all ]; then
+  THEMES="$ALL $FEATURES mono_text"
+  if command -v xrandr >/dev/null; then THEMES="$THEMES $MONITORS"
+  else echo "(no xrandr: multimonitor and workspace_buttons left out)"; fi
+else THEMES=${*:-$ALL}; fi
 
 [ -x "$ROOT/build/glo55" ] || { echo "no build/glo55: run ./build.sh first"; exit 2; }
 command -v Xvfb >/dev/null || { echo "Xvfb is needed"; exit 2; }

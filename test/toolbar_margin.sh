@@ -3,7 +3,8 @@
 # [[toolbars]] entry floats the bar N px in from the screen edge it sits on
 # and from both sides, and the tiling area starts under it, so with
 # margin = "gap" the space screen edge / bar / windows is the windows' own
-# gap. Bottom bars float up from the bottom, fullscreen covers the whole monitor, an auto-hide bar keeps to its
+# gap. Bottom bars float up from the bottom, [margins] still apply below the
+# bar, fullscreen covers the whole monitor, an auto-hide bar keeps to its
 # edge (only its sides move in), and reloading without margin gives back a
 # flush bar.
 cd "$(dirname "$0")"; source ./lib.sh
@@ -81,6 +82,15 @@ eq "the bar floats 24 px up from the bottom and in from the sides" "24:714:976:3
 read -r x y w h <<<"$(fgeo mterm)"
 eq "the window ends a gap above the bar's box" "$(( 768 - 24 - 30 - 10 ))" "$(( y + h ))"
 eq "the window starts at the top gap" "10" "$y"
+
+echo "== with [margins]"
+theme 'margin = "gap"' '[margins]
+top  = 20
+left = 40'
+key super+r; sleep 0.5
+eq "[margins] does not move the bar" "10:10:1004:30" "$(barrect)"
+read -r x y w h <<<"$(fgeo mterm)"
+eq "[margins] still apply under it" "50 70" "$x $y"
 
 echo "== fullscreen ignores it"
 theme 'margin = "gap"'

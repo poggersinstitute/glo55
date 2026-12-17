@@ -6,7 +6,8 @@ toolbars and the new Lilac) rewritten in Qaldron. This build is for Qaldron's `a
 13fcad6 or later, which has counted buffers (`memory/buffer`) that the canvases, images and glyphs
 are kept in, and keeps memory that libraries' own threads take under 4 GB (see "Out of memory
 (past 4 GB)" below). It reads the same `config.toml`, loads the same themes, writes the same log
-lines, and passes glo55's own test scripts, which are included here unchanged.
+lines, and passes glo55's own test scripts, which are included here (with `test/paper.sh` brought
+up to the Paper theme's 4px insets).
 
 Everything glo55's README lists under "What works" is ported: master/stack tiling, per-monitor
 workspaces (Xinerama), themed toolbars (workspace buttons, title, clock, CPU meter, auto-hide,
@@ -30,7 +31,7 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
     build.sh, Makefile
     config.toml, themes/, dist/glo55.desktop, test/    copied from glo55 unchanged (bar the .desktop comment;
                      test/toolbar_margin_layout.* and test/margin/ are the port's own)
-    harness/         runs glo55's tests against this build under Xvfb
+    harness/         runs glo55's tests against this build under Xvfb (xvfb-randr.sh: two monitors)
 
 ## Building
 
@@ -64,13 +65,15 @@ prefix, so an unpacked tree runs from wherever it is.
 ## Test harness
 
     harness/run-themes.sh            # every theme
-    harness/run-themes.sh --all      # every theme plus the one-screen feature tests
+    harness/run-themes.sh --all      # every theme plus every feature test (two-monitor ones too)
     harness/run-themes.sh paper session   # by name (test/NAME.sh; "default" = test/functional.sh)
 
 Each test runs glo55's own script from `test/` in a fresh Xvfb. glo55's scripts drive the session
 with xdotool, xwininfo, xprop, wmctrl, xdpyinfo and xterm/xclock/xeyes; the harness puts stand-ins
 for those on `PATH` (`harness/fakex.py`, Python and ctypes over libX11 and libXtst), so nothing
-from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python3. Logs go to
+from glo55's apt list has to be installed. It needs Xvfb, ImageMagick and python3 (and xrandr for
+the two-monitor tests: `harness/bin/Xvfb` turns a two-screen Xvfb into one wide screen with two
+RandR monitors side by side, since Xvfb's own screens all sit at 0,0). Logs go to
 `harness/results/`, and `harness/RESULTS.txt` has the last full run.
 
 ### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox 13fcad6)
