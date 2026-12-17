@@ -71,6 +71,7 @@ slot-gray: 3
 slot-cover: 4
 slot-bits: 5
 slot-glyph: 6
+slot-glyph-rgb: 7
 set-debug: [on: flag. log-debug: on]
 # A code point as at least four upper-case hex digits (03AC, 1F642).
 code-hex: [code: number.
@@ -529,8 +530,11 @@ var ft-lib: pointer (0)
 
 # One glyph, rendered: its coverage (raw memory, 'gw' x 'gh' bytes), where
 # it sits from the pen ('left' right, 'top' up) and how far it moves it.
-# (cov: raw memory, gw * gh coverage bytes, which cov-mem holds)
-glyph: type [gw: 0, gh: 0, left: 0, top: 0, advance: 0, cov: 0, cov-mem: memory/buffer (1)]
+# (cov: raw memory, gw * gh coverage bytes, which cov-mem holds; a colour
+# glyph (emoji) also has rgb: gw * gh premultiplied 0xAARRGGBB pixels, which
+# rgb-mem holds, else 0)
+glyph: type [gw: 0, gh: 0, left: 0, top: 0, advance: 0, cov: 0, cov-mem: memory/buffer (1), rgb: 0,
+  rgb-mem: memory/buffer (1)]
 
 # A face: one font file at one size, with the flags its glyphs are loaded with.
 face: type [
@@ -571,6 +575,14 @@ face: type [
       if (not shrink) [g/cov-mem: memory/buffer (max-of (bw * rows, 1))]
       var cov: if (shrink) [scratch (slot-glyph, max-of (bw * rows, 1))] else [memory/address (g/cov-mem)]
       g/cov: cov
+      # (a colour strike keeps its colours too, at the strike's size first
+      # when it's shrunk)
+      var rgb: 0
+      if (mode = 7) [
+        if (not shrink) [g/rgb-mem: memory/buffer (max-of (bw * rows, 1) * 4)]
+        rgb: if (shrink) [scratch (slot-glyph-rgb, max-of (bw * rows, 1) * 4)] else [memory/address (g/rgb-mem)]
+        g/rgb: rgb
+      ]
       var buf: x/peek-pointer (s + 168)
       if (rows > 0 and bw > 0 and not x/is-null (buf)) [
         var ap: if (pitch < 0) [0 - pitch] else [pitch]
@@ -584,7 +596,11 @@ face: type [
             var v: 0
             if (mode = 1) [
               v: if ((number (memory/byte (src + xx / 8)) & (128 >> (xx % 8))) != 0) [255] else [0]
-            ] else if (mode = 7) [v: number (memory/byte (src + xx * 4 + 3))]
+            ] else if (mode = 7) [
+              v: number (memory/byte (src + xx * 4 + 3))
+              memory/number (rgb + (yy * bw + xx) * 4): (v << 24) | (number (memory/byte (src + xx * 4 + 2)) << 16) |
+                (number (memory/byte (src + xx * 4 + 1)) << 8) | number (memory/byte (src + xx * 4))
+            ]
             else [v: number (memory/byte (src + xx))]
             memory/byte (cov + yy * bw + xx): u8 (v)
             xx++
@@ -618,6 +634,41 @@ face: type [
           dy++
         ]
         g/cov: out
+        if (rgb != 0) [
+          # the colours averaged the same way, a channel at a time
+          # (premultiplied, so transparent pixels don't darken the edges)
+          g/rgb-mem: memory/buffer (nw * nh * 4)
+          var cout: memory/address (g/rgb-mem)
+          dy: 0
+          while (dy < nh) [
+            var cy0: dy * rows / nh, cy1: max-of ((dy + 1) * rows / nh, dy * rows / nh + 1), dx: 0
+            while (dx < nw) [
+              var cx0: dx * bw / nw, cx1: max-of ((dx + 1) * bw / nw, dx * bw / nw + 1)
+              var sa: 0, sr: 0, sg: 0, sb: 0, n: 0, yy3: cy0
+              while (yy3 < cy1 and yy3 < rows) [
+                var xx3: cx0
+                while (xx3 < cx1 and xx3 < bw) [
+                  var q: memory/number (rgb + (yy3 * bw + xx3) * 4)
+                  sa: sa + ((q >> 24) & 255)
+                  sr: sr + ((q >> 16) & 255)
+                  sg: sg + ((q >> 8) & 255)
+                  sb: sb + (q & 255)
+                  n++
+                  xx3++
+                ]
+                yy3++
+              ]
+              if (n > 0) [
+                memory/number (cout + (dy * nw + dx) * 4): ((sa / n) << 24) | ((sr / n) << 16) | ((sg / n) << 8) | (sb / n)
+              ] else [
+                memory/number (cout + (dy * nw + dx) * 4): 0
+              ]
+              dx++
+            ]
+            dy++
+          ]
+          g/rgb: cout
+        ]
         g/gw: nw
         g/gh: nh
         g/left: number (decimal (g/left) * scale + 0.5)
@@ -846,12 +897,12 @@ font: type [
   ]
 
   # Stamps 's' with its baseline at (px, py): each glyph's coverage goes to
-  # 'stamp' (c, x, y, coverage), which draws or marks it.
-  each-glyph: [s: string, px: number, py: number, stamp: block [number, number, number, number, number.].
+  # 'stamp' (coverage, w, h, x, y, colours or 0), which draws or marks it.
+  each-glyph: [s: string, px: number, py: number, stamp: block [number, number, number, number, number, number.].
     var codes: runes (s), fs: faces-for (codes), pen: px, i: 0
     while (i < codes/length) [
       var g: face-at (fs/$i)/glyph-of (codes/$i)
-      stamp (g/cov, g/gw, g/gh, pen + g/left, py - g/top)
+      stamp (g/cov, g/gw, g/gh, pen + g/left, py - g/top, g/rgb)
       pen: pen + g/advance
       i++
     ]
@@ -1039,7 +1090,7 @@ text-origin: [r: rect, f: *font, text: string, align: string, spacing: number.
 
 # Stamps text at (px, py): each glyph's coverage given to 'stamp'; with
 # spacing, rune by rune.
-stamp-text: [f: *font, s: string, px: number, py: number, spacing: number, stamp: block [number, number, number, number, number.].
+stamp-text: [f: *font, s: string, px: number, py: number, spacing: number, stamp: block [number, number, number, number, number, number.].
   if (spacing <= 0) [return f/each-glyph (s, px, py, stamp)]
   var codes: runes (s), pen: px
   codes/each [c.
@@ -1050,9 +1101,12 @@ stamp-text: [f: *font, s: string, px: number, py: number, spacing: number, stamp
 ]
 
 # A glyph blended onto a canvas in colour c (Xft's OVER: coverage times alpha).
-glyph-painter: [cv: canvas, c: color.
+# A colour glyph (emoji) is drawn in its own colours, OVER at c's alpha,
+# when 'colours' is on (an outline draws its silhouette in c instead).
+glyph-painter: [cv: canvas, c: color, colours: flag.
   var p: pixel-of (c), ca: c/a
-  [cov0: number, gw: number, gh: number, gx: number, gy: number.
+  [cov0: number, gw: number, gh: number, gx: number, gy: number, rgb: number.
+    if (colours and rgb != 0) [return paint-colour-glyph (cv, rgb, gw, gh, gx, gy, ca)]
     var yy: 0
     while (yy < gh) [
       var ty: gy + yy
@@ -1076,11 +1130,37 @@ glyph-painter: [cv: canvas, c: color.
   ]
 ]
 
+# A colour glyph's premultiplied pixels OVER a canvas, at alpha ta.
+paint-colour-glyph: [cv: canvas, rgb: number, gw: number, gh: number, gx: number, gy: number, ta: number.
+  var yy: 0
+  while (yy < gh) [
+    var ty: gy + yy
+    if (ty >= 0 and ty < cv/h) [
+      var xx: 0
+      while (xx < gw) [
+        var tx: gx + xx
+        var q: memory/number (rgb + (yy * gw + xx) * 4)
+        if (tx >= 0 and tx < cv/w and q != 0) [
+          var a: (((q >> 24) & 255) * ta + 127) / 255
+          var r: (((q >> 16) & 255) * ta + 127) / 255, g: (((q >> 8) & 255) * ta + 127) / 255
+          var b: ((q & 255) * ta + 127) / 255
+          var at: cv/px + (ty * cv/w + tx) * 4
+          var d: memory/number (at), k: 255 - a
+          memory/number (at): (min-of (255, r + (((d >> 16) & 255) * k + 127) / 255) << 16) |
+            (min-of (255, g + (((d >> 8) & 255) * k + 127) / 255) << 8) | min-of (255, b + ((d & 255) * k + 127) / 255)
+        ]
+        xx++
+      ]
+    ]
+    yy++
+  ]
+]
+
 # Text in r, centred on its line box; align left, center or right.
 draw-text: [cv: canvas, r: rect, f: *font, text: string, c: color, align: string, spacing: number.
   if (c/a = 0 or text/length = 0 or r/width <= 0) [return nil]
   var o: text-origin (r, f, text, align, spacing)
-  stamp-text (f, o/s, o/x, o/y, spacing, glyph-painter (cv, c))
+  stamp-text (f, o/s, o/x, o/y, spacing, glyph-painter (cv, c, true))
 ]
 
 # The eight 1px neighbours a text outline is stamped at.
@@ -1091,7 +1171,7 @@ outline-dy: [k: number. (if (k >= 4) [k + 1] else [k]) / 3 - 1]
 draw-text-outline: [cv: canvas, r: rect, f: *font, text: string, c: color, align: string, spacing: number.
   if (c/a = 0 or text/length = 0 or r/width <= 0) [return nil]
   var o: text-origin (r, f, text, align, spacing)
-  var paint: glyph-painter (cv, c), k: 0
+  var paint: glyph-painter (cv, c, false), k: 0
   while (k < 8) [
     stamp-text (f, o/s, o/x + outline-dx (k), o/y + outline-dy (k), spacing, paint)
     k++
@@ -1153,7 +1233,7 @@ shape-mask: type [
     var gray: scratch (slot-gray, max-of (w * h, 1))
     memory/zero (gray, w * h)
     var mw: w, mh: h
-    var stamp: [cov0: number, gw: number, gh: number, gx: number, gy: number.
+    var stamp: [cov0: number, gw: number, gh: number, gx: number, gy: number, rgb: number.
       var yy: 0
       while (yy < gh) [
         var ty: gy + yy
