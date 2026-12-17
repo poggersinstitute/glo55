@@ -88,28 +88,22 @@ which read X event structs that the port only reads from x11's private event buf
 since the port picks a font per rune instead of building runs (the whole-codepoint and
 neutral-rune rules those tests rely on are checked).
 
-### Results (Xvfb on Ubuntu 24.04, 2026-12-16, Qaldron anox 13fcad6)
+### Results (Xvfb on Debian 13, 2026-12-16, Qaldron anox , native compiler)
 
-All 19 themes pass except two checks in Paper, and 9 of the 10 feature tests pass in full:
+Every theme and every feature test passes, none failing (`harness/run-themes.sh --all`):
 
 - **default** (functional) 74, **bluesteel** 15, **fossils** 35, **corpo** 39, **fresh-breath** 95
   (all four palettes), **geo55** 35, **pinkline** 37, **hyper-aero** 21, **red-velvet** 21,
-  **cassette-deck** 21, **moss** 21, **sekai-pop** 21, **marigold** 21, **crenelate** 26,
-  **crenelate-nocturne** 28, **bareblood** 30, **riso** 30, **lilac** 42 checks, none failing.
-- **paper**: 19 pass, 2 fail. `test/paper.sh` still expects the 2px insets that the commit
-  "Personal tweaks to the Paper theme" (26facb6) changed to 4px. With the theme from before that
-  commit the script passes 21 of 21, so the test is behind the theme, not the port.
+  **cassette-deck** 21, **paper** 21, **moss** 21, **sekai-pop** 21, **marigold** 21,
+  **crenelate** 26, **crenelate-nocturne** 28, **bareblood** 30, **riso** 30, **lilac** 42 checks.
 - **session** (reload, broken reload, restart) 75, **floating** 46, **screen_margins** 8,
-  **shaped_toolbar** 10, **multiple_toolbars** 11, **toolbar_margin** 19, **frame_background** 24, **stress** 8,
-  **install** 55, none failing.
-- **unicode**: 12 pass, 3 fail. The three checks ask for Noto Sans and a Noto CJK font, which
-  aren't installed on the machine the harness ran on.
-- **multimonitor** 30 and **workspace_buttons** 42, none failing, with two RandR monitors side by
-  side on one Xvfb screen. They aren't in `--all`: Xvfb's own screens all sit at 0,0, so they need
-  that RandR setup or Xephyr; run them by name with `XEPHYR=1` and `DISPLAY` set where Xephyr is
-  installed.
-- **mono_text** 5, none failing: text with antialiasing off (one bit a pixel). Run it by name.
-- `test/toolbar_margin_layout.sh` (the floating toolbar layout and its theme setting, no X): ok.
+  **shaped_toolbar** 10, **multiple_toolbars** 11, **toolbar_margin** 21, **frame_background** 24,
+  **stress** 8, **unicode** 15 (with Noto Sans and Noto CJK installed), **install** 55,
+  **mono_text** 5 (text with antialiasing off).
+- **multimonitor** 30 and **workspace_buttons** 42, with two RandR monitors side by side on one
+  Xvfb screen (`harness/bin/Xvfb`), and **monitor_hotplug** 30.
+- `make unit`: 2184 checks in 11 tests, none failing, in about 6 seconds.
+
 
 ### Out of memory (past 4 GB)
 
