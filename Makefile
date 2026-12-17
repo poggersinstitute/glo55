@@ -56,10 +56,14 @@ uninstall:
 	rm -f $(BINDIR)/glo55 $(SESSIONDIR)/glo55.desktop
 	rm -rf $(DATADIR)
 
+# the unit tests (test/unit/*.q, ported from glo55's V unit tests, and
+# test/toolbar_margin_layout.q); no X server needed
+unit:
+	QALDRON=$(QALDRON) test/unit.sh
+
 # the harness: glo55's own tests for every theme, under Xvfb
-test: build/glo55
-	test/toolbar_margin_layout.sh
+test: unit build/glo55
 	harness/run-themes.sh
 
-.PHONY: install uninstall test FORCE
+.PHONY: install uninstall unit test FORCE
 FORCE:
