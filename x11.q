@@ -1,7 +1,8 @@
 # x11.q - the C libraries glo55 calls, and the X connection it keeps.
 #
 # Xlib for windows and events, the shape and Xinerama extensions, XInput 2
-# for raw pointer motion, FreeType and fontconfig for text, gdk-pixbuf for
+# for raw pointer motion, RandR for monitor changes, FreeType and fontconfig
+# for text, gdk-pixbuf for
 # theme images, and libc. C structs glo55 only reads or fills once are kept
 # in raw memory ('memory/allocate') and read by their C offsets (x86_64),
 # given to C as their address (a u64). C's own memory is copied into raw
@@ -96,6 +97,11 @@ xinerama: c-library ("Xinerama") [
   is-active: ("XineramaIsActive", block [d: pointer. number])
   query-screens: ("XineramaQueryScreens", block [d: pointer, n: u64. pointer])
 ]
+xrandr: c-library ("Xrandr") [
+  query-extension: ("XRRQueryExtension", block [d: pointer, ev: u64, err: u64. number])
+  select-input: ("XRRSelectInput", block [d: pointer, w: u64, mask: number. number])
+  update-configuration: ("XRRUpdateConfiguration", block [ev: u64. number])
+]
 xi: c-library ("Xi") [
   query-version: ("XIQueryVersion", block [d: pointer, major: u64, minor: u64. number])
   select-events: ("XISelectEvents", block [d: pointer, w: u64, masks: u64, n: number. number])
@@ -180,6 +186,8 @@ var root: u64 (0)
 var screen-width: 0
 var screen-height: 0
 var xi-opcode: 0
+# RandR's first event code (-1: no RandR)
+var randr-event: -1
 var gc: pointer (0)
 
 display: [. dpy]
@@ -843,6 +851,33 @@ drop-enter-events: [.
   var a: call-buf
   memory/zero (a, 192)
   while (xlib/check-mask-event (dpy, i64 (enter-window-mask), u64 (a)) != 0) []
+]
+
+# Asks RandR for its screen and CRTC change events on the root: a monitor
+# plugged in, unplugged, moved or resized changes the CRTCs and mostly the
+# screen's size. (RandR 1.5 monitors that xrandr --setmonitor defines send
+# nothing of their own: they are seen at the next such change.) False
+# without RandR.
+watch-screen-changes: [.
+  var a: call-buf
+  memory/zero (a, 8)
+  if (xrandr/query-extension (dpy, u64 (a), u64 (a + 4)) = 0) [return false]
+  randr-event: memory/number (a)
+  # (RRScreenChangeNotifyMask | RRCrtcChangeNotifyMask: a CRTC can move or
+  # change mode without the screen changing size)
+  xrandr/select-input (dpy, root, 1 | 2)
+  true
+]
+# Whether the event is RandR's RRScreenChangeNotify or RRNotify.
+is-screen-change: [. randr-event >= 0 and (ev-kind () = randr-event or ev-kind () = randr-event + 1)]
+# For a RandR event: Xlib takes the root's new size from an
+# RRScreenChangeNotify (true when the event was one of RandR's).
+note-screen-change: [.
+  if (not is-screen-change ()) [return false]
+  xrandr/update-configuration (u64 (event))
+  screen-width: xlib/display-width (dpy, screen)
+  screen-height: xlib/display-height (dpy, screen)
+  true
 ]
 
 query-xinput2: [.

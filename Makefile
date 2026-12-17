@@ -1,6 +1,6 @@
 # glo55 (Qaldron port) - build and install. Needs a Qaldron checkout
 # (QALDRON=path, default ~/src/qaldron; see build.sh), a C compiler (CC), and the
-# X11, Xext, Xinerama, Xi, FreeType, fontconfig and gdk-pixbuf libraries.
+# X11, Xext, Xinerama, Xi, Xrandr, FreeType, fontconfig and gdk-pixbuf libraries.
 #   make && sudo make install            (PREFIX=/usr/local by default)
 #   make install DESTDIR=stage PREFIX=/usr
 

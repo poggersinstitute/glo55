@@ -25,7 +25,7 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
     config.q         config.toml, keybindings, where config and themes are found
     paint.q          drawing: solids, gradients, images (gdk-pixbuf), patterns, text (FreeType + fontconfig)
     toml.q           a TOML reader
-    x11.q            the C libraries: Xlib, Xext (shape), Xinerama, Xi, FreeType, fontconfig, gdk-pixbuf, libc
+    x11.q            the C libraries: Xlib, Xext (shape), Xinerama, Xi, Xrandr, FreeType, fontconfig, gdk-pixbuf, libc
     base.q           rectangles, insets, string helpers
     build/prefix.q   written by build.sh: the install prefix (generated, not tracked)
     build.sh, Makefile
@@ -36,10 +36,10 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
 ## Building
 
 You need a Qaldron checkout of the `anox` branch at 13fcad6 or later, a C compiler, pkg-config,
-and the development libraries for X11, Xext, Xinerama, Xi, FreeType, fontconfig and gdk-pixbuf
-(on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev libfreetype-dev libfontconfig-dev
-libgdk-pixbuf-2.0-dev`; on Arch: `libx11 libxext libxinerama libxi freetype2 fontconfig
-gdk-pixbuf2`).
+and the development libraries for X11, Xext, Xinerama, Xi, Xrandr, FreeType, fontconfig and
+gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev libxrandr-dev
+libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`; on Arch: `libx11 libxext libxinerama
+libxi libxrandr freetype2 fontconfig gdk-pixbuf2`).
 
     QALDRON=~/src/qaldron ./build.sh          # -> build/glo55
 
@@ -133,6 +133,18 @@ monitor, a margin of half the monitor or more is ignored). Lilac uses `margin = 
 `test/toolbar_margin.sh` checks it on a real bar, and `test/toolbar_margin_layout.sh` (run by
 `make test`, no X needed) checks the layout and the theme setting against the same cases as
 glo55's own unit tests.
+
+### Monitor hotplug
+
+glo55 asks RandR for its screen and CRTC change events (`XRRSelectInput`), so a monitor that is
+resized, plugged in or unplugged while it runs is picked up without a restart: once the burst of
+events is read, the monitors are found again; kept monitors take their new geometry, a new one gets
+its workspaces and toolbars as at start, and the windows of a monitor that's gone move to the
+current workspace of the last one left. Then everything is laid out again as on a reload. A screen
+whose monitors didn't change is left alone. (RandR 1.5 monitors made with `xrandr --setmonitor`
+send no event of their own; they are seen at the next mode or CRTC change.) glo55 itself finds its
+monitors only at start. `test/monitor_hotplug.sh` (30 checks, in `--all`) switches a headless
+Xvfb's output between 1600x600 and 800x600 with xrandr, adding and dropping a second monitor.
 
 ## Differences from the V build
 

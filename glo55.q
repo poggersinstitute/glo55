@@ -1299,25 +1299,27 @@ var open-theme-fonts: [.
   thm/toolbars/each [s. open-in (s)]
 ]
 
+# A new monitor at the end of the list, with its workspaces and toolbars.
+var add-monitor: [g: x/monitor-geometry.
+  var i: monitors/length
+  layouts/push (make-layout (i))
+  var mon: l/new-monitor (make-rect (g/x, g/y, g/width, g/height))
+  monitor-titles (i)/each [t. mon/workspaces/push (l/new-workspace (t))]
+  monitors/push (mon)
+  sync-toolbars (i)
+  var hs: list (string) ()
+  mon/toolbars/each [tb. hs/push ("$(bar-theme (tb)/height)")]
+  info ("monitor $(i): $(g/width)x$(g/height)+$(g/x)+$(g/y), $(mon/workspaces/length) workspaces, $(mon/toolbars/length) toolbar(s), [" + join (hs, ", ") + "]px")
+]
+
 var build: [.
   var geos: x/query-monitors ()
   info ("found $(geos/length) monitor(s)")
   if (cfg/monitors/length < geos/length) [
     info ("config.toml defines $(cfg/monitors/length) [[monitors]] but $(geos/length) are connected: extra monitors get workspaces 1..5")
   ]
-  var i: 0
-  while (i < geos/length) [
-    layouts/push (make-layout (i))
-    var g: geos/$i
-    var mon: l/new-monitor (make-rect (g/x, g/y, g/width, g/height))
-    monitor-titles (i)/each [t. mon/workspaces/push (l/new-workspace (t))]
-    monitors/push (mon)
-    sync-toolbars (i)
-    var hs: list (string) ()
-    mon/toolbars/each [tb. hs/push ("$(bar-theme (tb)/height)")]
-    info ("monitor $(i): $(g/width)x$(g/height)+$(g/x)+$(g/y), $(mon/workspaces/length) workspaces, $(mon/toolbars/length) toolbar(s), [" + join (hs, ", ") + "]px")
-    i++
-  ]
+  geos/each [g. add-monitor (g)]
+  if (x/watch-screen-changes ()) [debug ("watching RandR screen changes")]
   bind-keys ()
   set-desktop-color ()
   draw-desktop-background ()
@@ -1377,6 +1379,63 @@ var apply-settings: [.
   if (focused-client = u64 (0) and monitors/length > 0) [focus-window (monitors/$(active-monitor)/current ()/focused)]
   draw-all-toolbars (true)
   x/flush ()
+]
+
+# RandR said the screen changed (a monitor plugged in, unplugged or
+# resized): monitors are found again. Kept monitors take their new
+# geometry; new ones get workspaces and toolbars as at start; the windows of
+# a monitor that's gone move to the current workspace of the last one left,
+# and its toolbars go. Then everything is laid out again as on a reload.
+var screen-dirty: false
+var update-monitors: [.
+  var geos: x/query-monitors ()
+  var same: geos/length = monitors/length, i: 0
+  while (same and i < geos/length) [
+    var g: geos/$i, r: monitors/$i/geometry
+    same: g/x = r/x and g/y = r/y and g/width = r/width and g/height = r/height
+    i++
+  ]
+  if (same) [return nil]
+  info ("screen changed: found $(geos/length) monitor(s)")
+  if (monitors/length > geos/length) [
+    var to: monitors/$(geos/length - 1)
+    var kept: list (*l/monitor) (), kept-layouts: list (*l/tiling) ()
+    i: 0
+    while (i < monitors/length) [
+      var mon: monitors/$i
+      if (i < geos/length) [
+        kept/push (mon)
+        kept-layouts/push (layouts/$i)
+      ] else [
+        mon/workspaces/each [ws. ws/windows/each [s. to/current ()/add (s/info, s/r)]]
+        mon/toolbars/each [tb.
+          forget-shape (tb/win)
+          x/destroy-window (tb/win)
+        ]
+        info ("monitor $(i): gone; its windows moved to monitor $(geos/length - 1)")
+      ]
+      i++
+    ]
+    monitors: kept
+    layouts: kept-layouts
+    if (active-monitor >= monitors/length) [active-monitor: monitors/length - 1]
+  ]
+  i: 0
+  while (i < geos/length) [
+    var g: geos/$i
+    if (i < monitors/length) [
+      var r: monitors/$i/geometry
+      if (g/x != r/x or g/y != r/y or g/width != r/width or g/height != r/height) [
+        monitors/$i/geometry: make-rect (g/x, g/y, g/width, g/height)
+        info ("monitor $(i): now $(g/width)x$(g/height)+$(g/x)+$(g/y)")
+      ]
+    ] else [
+      add-monitor (g)
+    ]
+    i++
+  ]
+  apply-settings ()
+  settle-pointer ()
 ]
 
 # Re-reads config.toml and the theme and applies them in place; if either
@@ -1722,6 +1781,10 @@ var handle-event: [kind: number.
     ]
   ] else if (x/is-pointer-moved ()) [
     on-pointer-moved ()
+  ] else if (x/note-screen-change ()) [
+    # (a change comes as several events: monitors are found again once
+    # they've all been read, in run)
+    screen-dirty: true
   ] else if (kind = x/expose) [
     if (x/ev-int (56) = 0) [handle-expose (x/ev-window ())]
   ] else if (kind = x/property-notify) [
@@ -1745,6 +1808,10 @@ var run: [.
   while (running) [
     var waited: x/wait-for-events (hide-due-toolbars (1000))
     while (running and x/pending () > 0) [handle-event (x/next-event ())]
+    if (screen-dirty) [
+      screen-dirty: false
+      update-monitors ()
+    ]
     var next: hide-due-toolbars (1000)
     sample-cpu ()
     draw-all-toolbars (false)

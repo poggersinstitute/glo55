@@ -10,7 +10,9 @@
 # --all also runs multimonitor.sh and workspace_buttons.sh, which need two
 # monitors side by side: Xvfb puts every screen of its own at 0,0, so
 # harness/bin/Xvfb (xvfb-randr.sh) gives them one wide screen split into two
-# RandR monitors instead. That needs xrandr; without it they are left out.
+# RandR monitors instead. monitor_hotplug.sh (monitors resized, plugged in
+# and unplugged with RandR while glo55 runs) needs xrandr too; without it
+# these three are left out.
 # mono_text.sh (text with antialiasing off) runs in --all too.
 # Logs go to harness/results/THEME.log; a summary is printed at the end and
 # kept in harness/results/summary.txt.
@@ -22,11 +24,11 @@ ROOT=$(cd "$HERE/.." && pwd)
 ALL="default bluesteel fossils corpo fresh-breath geo55 pinkline hyper-aero red-velvet cassette-deck paper
      moss sekai-pop marigold crenelate crenelate-nocturne bareblood riso lilac"
 FEATURES="session floating screen_margins shaped_toolbar multiple_toolbars toolbar_margin frame_background stress unicode install"
-MONITORS="multimonitor workspace_buttons"
+MONITORS="multimonitor workspace_buttons monitor_hotplug"
 if [ "$1" = --all ]; then
   THEMES="$ALL $FEATURES mono_text"
   if command -v xrandr >/dev/null; then THEMES="$THEMES $MONITORS"
-  else echo "(no xrandr: multimonitor and workspace_buttons left out)"; fi
+  else echo "(no xrandr: $MONITORS left out)"; fi
 else THEMES=${*:-$ALL}; fi
 
 [ -x "$ROOT/build/glo55" ] || { echo "no build/glo55: run ./build.sh first"; exit 2; }
