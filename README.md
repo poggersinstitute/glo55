@@ -26,7 +26,7 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
     toml.q           a TOML reader
     x11.q            the C libraries: Xlib, Xext (shape), Xinerama, Xi, FreeType, fontconfig, gdk-pixbuf, libc
     base.q           rectangles, insets, string helpers
-    prefix.q         written by build.sh: the install prefix
+    build/prefix.q   written by build.sh: the install prefix (generated, not tracked)
     build.sh, Makefile
     config.toml, themes/, dist/glo55.desktop, test/    copied from glo55 unchanged (bar the .desktop comment;
                      test/toolbar_margin_layout.* and test/margin/ are the port's own)
@@ -34,16 +34,21 @@ shaped frames, 9-slice and pattern elements, font fallback for missing glyphs, a
 
 ## Building
 
-You need a Qaldron checkout of the `anox` branch at 13fcad6 or later, clang, and the development
-libraries for X11, Xext, Xinerama, Xi,
-FreeType, fontconfig and gdk-pixbuf (on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev
-libfreetype-dev libfontconfig-dev libgdk-pixbuf-2.0-dev`).
+You need a Qaldron checkout of the `anox` branch at 13fcad6 or later, a C compiler, pkg-config,
+and the development libraries for X11, Xext, Xinerama, Xi, FreeType, fontconfig and gdk-pixbuf
+(on Ubuntu: `libx11-dev libxext-dev libxinerama-dev libxi-dev libfreetype-dev libfontconfig-dev
+libgdk-pixbuf-2.0-dev`; on Arch: `libx11 libxext libxinerama libxi freetype2 fontconfig
+gdk-pixbuf2`).
 
     QALDRON=~/src/qaldron ./build.sh          # -> build/glo55
 
-build.sh uses Qaldron's native compiler (`build/native/qaldron-native`) where it has been built,
-and otherwise `bin/qaldron`, which needs Ruby and takes about three minutes for glo55. `QC=path`
-names another native compiler binary to use.
+build.sh links with the flags `pkg-config --libs` gives (falling back to plain `-l` names), so
+it works where the libraries live in `/usr/lib` (Arch) as well as `/usr/lib/x86_64-linux-gnu`
+(Debian, Ubuntu). It uses `CC` if set, else `cc`, `clang` or `gcc`. The Qaldron compiler is
+the first of `$QALDRON_BIN` (`QC` is still read), Qaldron's native compiler
+(`$QALDRON/build/native/qaldron-native`, about 6 seconds for glo55) where it has been built, and
+`$QALDRON/bin/qaldron`, which needs Ruby and takes about four minutes. The install prefix is
+written to `build/prefix.q`, so `make install PREFIX=...` leaves the source tree as it was.
 
     make QALDRON=~/src/qaldron && sudo make install     # PREFIX=/usr/local by default
     make install DESTDIR=stage PREFIX=/usr              # staged, for packaging
