@@ -43,7 +43,7 @@ pix: c-library ("gdk_pixbuf-2.0") [
   height: ("gdk_pixbuf_get_height", block [p: pointer. number])
   rowstride: ("gdk_pixbuf_get_rowstride", block [p: pointer. number])
   channels: ("gdk_pixbuf_get_n_channels", block [p: pointer. number])
-  pixels: ("gdk_pixbuf_get_pixels", block [p: pointer. pointer])
+  pixels: ("gdk_pixbuf_get_pixels", block [p: pointer. u64])
 ]
 gobject: c-library ("gobject-2.0") [
   unref: ("g_object_unref", block [p: pointer. number])
@@ -279,19 +279,19 @@ present: [c: canvas, drawable: u64. x/put-pixels (drawable, c/px, c/w, c/h, 0, 0
 # Images
 #
 
-# A decoded image: w x h RGBA pixels (4 bytes each) in raw memory, and the
-# same as 0x00RRGGBB pixels; w 0 when it couldn't be loaded.
+# A decoded image: w x h pixels as 0xAARRGGBB (4 bytes each, alpha in the
+# top byte) in raw memory; w 0 when it couldn't be loaded. The low three
+# bytes are the canvas's own 0x00RRGGBB, so one copy serves both drawing and
+# alpha (glo55 kept an RGBA copy as well, which doubled every image).
 image: type [
   w: 0
   h: 0
-  # (raw memory: w * h pixels each, at rgba and native, which the buffers hold)
-  rgba: 0
+  # (raw memory: w * h pixels, at native, which native-mem holds)
   native: 0
-  rgba-mem: memory/buffer (4)
   native-mem: memory/buffer (4)
   opaque: true
   source: ""
-  alpha: [i: number. number (memory/byte (rgba + i * 4 + 3))]
+  alpha: [i: number. number (memory/byte (native + i * 4 + 3))]
 ]
 
 var images: table (string, *image) ()
@@ -308,39 +308,44 @@ image-path: [path: string.
 load-image: [path: string.
   var full: image-path (path)
   if (images/has (full)) [return images/$(full)]
+  var img: decode-image (full)
+  images/$(full): img
+  img
+]
+
+# Reads an image file (a full path) into an image of its own, not kept in
+# the cache: for one that is drawn once, like the desktop background.
+decode-image: [full: string.
   var img: *image (source: full)
   var pb: pix/new-from-file (full, u64 (0))
   if (x/is-null (pb)) [
     /extern/warn ("glo55: cannot load image $(full)")
-  ] else [
-    var w: pix/width (pb), h: pix/height (pb), stride: pix/rowstride (pb), ch: pix/channels (pb)
-    var src: x/copied (pix/pixels (pb), stride * (h - 1) + w * ch)
-    var rgba-mem: memory/buffer (w * h * 4), native-mem: memory/buffer (w * h * 4)
-    var rgba: memory/address (rgba-mem), native: memory/address (native-mem)
-    var opaque: true, yy: 0
-    while (yy < h) [
-      var s: src + yy * stride, o: yy * w, i: 0
-      while (i < w) [
-        var r: number (memory/byte (s)), g: number (memory/byte (s + 1)), b: number (memory/byte (s + 2))
-        var a: if (ch = 4) [number (memory/byte (s + 3))] else [255]
-        if (a != 255) [opaque: false]
-        memory/number (rgba + (o + i) * 4): r | (g << 8) | (b << 16) | (a << 24)
-        memory/number (native + (o + i) * 4): (r << 16) | (g << 8) | b
-        s: s + ch
-        i++
-      ]
-      yy++
-    ]
-    gobject/unref (pb)
-    img/w: w
-    img/h: h
-    img/rgba: rgba
-    img/native: native
-    img/rgba-mem: rgba-mem
-    img/native-mem: native-mem
-    img/opaque: opaque
+    return img
   ]
-  images/$(full): img
+  var w: pix/width (pb), h: pix/height (pb), stride: pix/rowstride (pb), ch: pix/channels (pb)
+  var base: pix/pixels (pb)
+  var native-mem: memory/buffer (max-of (w * h, 1) * 4)
+  var native: memory/address (native-mem)
+  var opaque: true, yy: 0
+  while (yy < h) [
+    # (a row at a time, so the copy from C is a row, not the whole picture)
+    var s: x/copied (pointer (base + u64 (yy * stride)), w * ch), o: yy * w, i: 0
+    while (i < w) [
+      var r: number (memory/byte (s)), g: number (memory/byte (s + 1)), b: number (memory/byte (s + 2))
+      var a: if (ch = 4) [number (memory/byte (s + 3))] else [255]
+      if (a != 255) [opaque: false]
+      memory/number (native + (o + i) * 4): (a << 24) | (r << 16) | (g << 8) | b
+      s: s + ch
+      i++
+    ]
+    yy++
+  ]
+  gobject/unref (pb)
+  img/w: w
+  img/h: h
+  img/native: native
+  img/native-mem: native-mem
+  img/opaque: opaque
   img
 ]
 
@@ -391,12 +396,12 @@ draw-image: [c: canvas, area: rect, img: *image, mode: number, sl: list (number)
       while (xx < clip/width) [
         var sx: memory/number (xs + (x0 + xx) * 4)
         if (sx >= 0) [
-          var i: row + sx
-          var a: number (memory/byte (img/rgba + i * 4 + 3))
+          var p: memory/number (img/native + (row + sx) * 4)
+          var a: (p >> 24) & 255
           if (a = 255) [
-            memory/number (out + xx * 4): memory/number (img/native + i * 4)
+            memory/number (out + xx * 4): p & 0xFFFFFF
           ] else if (a != 0) [
-            memory/number (out + xx * 4): blend-pixel (memory/number (out + xx * 4), memory/number (img/native + i * 4), a)
+            memory/number (out + xx * 4): blend-pixel (memory/number (out + xx * 4), p, a)
           ]
         ]
         xx++
@@ -418,19 +423,15 @@ cover-rect: [w: number, h: number, iw: number, ih: number.
   make-rect ((w - sw) / 2, 0, sw, h)
 ]
 
-# An image of its own from w x h RGBA bytes (raw memory).
-image-of-rgba: [rgba-mem: *buffer, w: number, h: number.
-  var rgba: memory/address (rgba-mem)
-  var native-mem: memory/buffer (max-of (w * h, 1) * 4)
-  var native: memory/address (native-mem), opaque: true, i: 0
-  while (i < w * h) [
-    var p: memory/number (rgba + i * 4)
-    if (((p >> 24) & 255) != 255) [opaque: false]
-    memory/number (native + i * 4): ((p & 255) << 16) | (p & 0xFF00) | ((p >> 16) & 255)
+# An image of its own from w x h 0xAARRGGBB pixels (the buffer is kept).
+image-of-pixels: [mem: *buffer, w: number, h: number.
+  var native: memory/address (mem), opaque: true, i: 0
+  while (i < w * h and opaque) [
+    if (((memory/number (native + i * 4) >> 24) & 255) != 255) [opaque: false]
     i++
   ]
-  *image (w: w, h: h, rgba: rgba, native: native, rgba-mem: rgba-mem, native-mem: native-mem,
-    opaque: opaque, source: "")
+  if (w * h <= 0) [opaque: false]
+  *image (w: w, h: h, native: native, native-mem: mem, opaque: opaque, source: "")
 ]
 
 # An image resampled to w x h with bilinear filtering, colour weighted by
@@ -438,7 +439,7 @@ image-of-rgba: [rgba-mem: *buffer, w: number, h: number.
 scale-bilinear: [img: *image, w: number, h: number.
   var out-mem: memory/buffer (max-of (w * h, 1) * 4)
   var out: memory/address (out-mem)
-  if (w <= 0 or h <= 0 or img/w <= 0 or img/h <= 0) [return image-of-rgba (out-mem, max-of (w, 0), max-of (h, 0))]
+  if (w <= 0 or h <= 0 or img/w <= 0 or img/h <= 0) [return image-of-pixels (out-mem, max-of (w, 0), max-of (h, 0))]
   var yy: 0
   while (yy < h) [
     var fy: (f32 (yy) + f32 (0.5)) * f32 (img/h) / f32 (h) - f32 (0.5)
@@ -458,24 +459,24 @@ scale-bilinear: [img: *image, w: number, h: number.
         var wx: if (k % 2 = 0) [f32 (1) - tx] else [tx]
         var wy: if (k < 2) [f32 (1) - ty] else [ty]
         var wgt: wx * wy
-        var p: memory/number (img/rgba + (sys * img/w + sxs) * 4)
+        var p: memory/number (img/native + (sys * img/w + sxs) * 4)
         var a: f32 ((p >> 24) & 255)
-        ar: ar + wgt * f32 (p & 255) * a
+        ar: ar + wgt * f32 ((p >> 16) & 255) * a
         ag: ag + wgt * f32 ((p >> 8) & 255) * a
-        ab: ab + wgt * f32 ((p >> 16) & 255) * a
+        ab: ab + wgt * f32 (p & 255) * a
         aa: aa + wgt * a
         k++
       ]
       if (aa > f32 (0)) [
         var r: number (u8 (ar / aa + f32 (0.5))), g: number (u8 (ag / aa + f32 (0.5)))
         var b: number (u8 (ab / aa + f32 (0.5))), al: number (u8 (aa + f32 (0.5)))
-        memory/number (out + (yy * w + xx) * 4): r | (g << 8) | (b << 16) | (al << 24)
+        memory/number (out + (yy * w + xx) * 4): (al << 24) | (r << 16) | (g << 8) | b
       ]
       xx++
     ]
     yy++
   ]
-  image-of-rgba (out-mem, w, h)
+  image-of-pixels (out-mem, w, h)
 ]
 
 # Where a destination coordinate falls in a frame image whose first lo and
@@ -511,13 +512,13 @@ frame-background: [img: *image, w: number, h: number, sl: list (number).
     while (yy < h) [
       var row: frame-index (yy, h, sl/1, sl/3, img/h) * img/w, xx: 0
       while (xx < w) [
-        memory/number (out + (yy * w + xx) * 4): memory/number (img/rgba + (row + memory/number (xs + xx * 4)) * 4)
+        memory/number (out + (yy * w + xx) * 4): memory/number (img/native + (row + memory/number (xs + xx * 4)) * 4)
         xx++
       ]
       yy++
     ]
   ]
-  image-of-rgba (out-mem, w, h)
+  image-of-pixels (out-mem, w, h)
 ]
 
 #
@@ -1135,7 +1136,7 @@ shape-mask: type [
         var row: sy * img/w, xx: clip/x
         while (xx < clip/x + clip/width) [
           var sx: memory/number (xs + (xx - area/x) * 4)
-          if (sx >= 0 and number (memory/byte (img/rgba + (row + sx) * 4 + 3)) >= shape-alpha-threshold) [
+          if (sx >= 0 and img/alpha (row + sx) >= shape-alpha-threshold) [
             memory/byte (cover + yy * w + xx): u8 (1)
           ]
           xx++

@@ -44,17 +44,19 @@ var near: [what: string, got: f32, want: f32.
   if (d > f32 (0.0001)) [fail ("$(what): got $(got), want $(want)")]
 ]
 
-# An image from RGBA bytes given as a flat list.
+# An image from RGBA bytes given as a flat list (kept as 0xAARRGGBB pixels).
 var image-of: [w: number, h: number, rgba: list (number).
   var m: memory/buffer (w * h * 4), at: memory/address (m), i: 0
-  while (i < w * h * 4) [
-    memory/byte (at + i): u8 (rgba/$i)
+  while (i < w * h) [
+    memory/number (at + i * 4): (rgba/$(i * 4 + 3) << 24) | (rgba/$(i * 4) << 16) | (rgba/$(i * 4 + 1) << 8) | rgba/$(i * 4 + 2)
     i++
   ]
-  p/image-of-rgba (m, w, h)
+  p/image-of-pixels (m, w, h)
 ]
+# Channel ch (0 red, 1 green, 2 blue, 3 alpha) of a pixel.
 var rgba-at: [img: *p/image, x: number, y: number, ch: number.
-  number (memory/byte (img/rgba + (y * img/w + x) * 4 + ch))
+  var p: memory/number (img/native + (y * img/w + x) * 4)
+  if (ch = 3) [(p >> 24) & 255] else [(p >> (16 - ch * 8)) & 255]
 ]
 
 test ("parse_color_forms")
