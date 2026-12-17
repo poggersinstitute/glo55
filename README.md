@@ -145,6 +145,10 @@ glo55's own unit tests.
   reload doesn't add up: with Hyper Aero, 200 reloads in a row level off at about 50 MB. (The
   build before buffers grew about 32 MB a reload.) A few fixed scratch areas that are made once
   are still plain `memory/allocate`.
+- An image is kept once, as 0xAARRGGBB pixels, not as an RGBA copy plus a drawing copy as in
+  glo55; it is read from gdk-pixbuf a row at a time; and the desktop background is decoded for
+  the one drawing, not cached. Crenelate Nocturne (1920x1200 desktop art) runs in about 26 MB
+  with three windows and after 100 reloads, where it took 75 MB before (glo55 takes about 48 MB).
 
 ## Qaldron limits met along the way
 

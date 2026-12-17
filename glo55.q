@@ -1197,7 +1197,9 @@ var spawn: [cmd: string.
 
 var draw-desktop-background: [.
   if (thm/background = "") [return nil]
-  var img: p/load-image (thm/background)
+  # (decoded for this drawing only: the cache would keep a picture the size
+  # of the screen that nothing draws again until the next reload)
+  var img: p/decode-image (p/image-path (thm/background))
   if (img/w <= 0) [return nil]
   var w: x/width (), h: x/height ()
   var cv: p/new-canvas (w, h)
