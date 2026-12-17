@@ -3,7 +3,7 @@
 # text for the toolbar, in glo55's (V's) time formats.
 
 var (toml, toml-parse, toml-error): use ('./toml')
-var pfx: use ('./prefix')
+var pfx: use ('./build/prefix')
 var (trim, split, lower, slice, index-of, join-path, dir-of, starts-with, is-digits, to-whole, in-list): use ('./base')
 var x: use ('./x11')
 
