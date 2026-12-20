@@ -59,7 +59,11 @@ LIBS=$(pkg-config --libs $PKGS 2>/dev/null) ||
 
 # link OBJECT BINARY: link a compiled program with Qaldron's C stub and the libraries
 link() {
-  $CC -no-pie "$Q/platforms/standard/stub.c" "$1" $LIBS -lm -o "$2"
+  # (a newer Qaldron stub has the program's start of its own, from anox
+  # 5681215 on, and then the C library's start files are left out)
+  start=
+  grep -q '"_start:' "$Q/platforms/standard/stub.c" && start=-nostartfiles
+  $CC -no-pie $start "$Q/platforms/standard/stub.c" "$1" $LIBS -lm -o "$2"
 }
 
 # sourced with GLO55_BUILD_LIB=1 (the unit tests), it only defines the above
